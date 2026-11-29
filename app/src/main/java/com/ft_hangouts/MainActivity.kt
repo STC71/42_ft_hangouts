@@ -177,10 +177,76 @@ class MainActivity : Activity() {
         }
 
         row.layoutParams = params
+        row.isClickable = true
+        row.isFocusable = true
+        row.setOnClickListener {
+            showContactDetails(contact)
+        }
         return row
     }
 
-    private fun showContactForm() {
+    private fun showContactDetails(contact: Contact) {
+        val fullName = "${contact.firstName} ${contact.lastName}".trim()
+
+        val details = buildString {
+            append("${getString(R.string.phone)}: ${contact.phone}")
+            append("\\n${getString(R.string.email)}: ${contact.email}")
+            append("\\n${getString(R.string.address)}: ${contact.address}")
+            append("\\n${getString(R.string.notes)}: ${contact.notes}")
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle(fullName)
+            .setMessage(details)
+            .setPositiveButton(R.string.edit_contact) { _, _ ->
+                showContactForm(contact)
+            }
+            .setNeutralButton(R.string.delete_contact) { _, _ ->
+                confirmDeleteContact(contact)
+            }
+            .setNegativeButton(R.string.close, null)
+            .show()
+    }
+
+    private fun confirmDeleteContact(contact: Contact) {
+        val fullName = "${contact.firstName} ${contact.lastName}".trim()
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.confirm_delete_title)
+            .setMessage(
+                getString(R.string.confirm_delete_message, fullName)
+            )
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.delete_contact) { _, _ ->
+                try {
+                    val deleted = repository.delete(contact.id)
+
+                    if (deleted > 0) {
+                        refreshContacts()
+                        Toast.makeText(
+                            this,
+                            R.string.contact_deleted,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    } else {
+                        Toast.makeText(
+                            this,
+                            R.string.operation_error,
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                } catch (exception: Exception) {
+                    Toast.makeText(
+                        this,
+                        R.string.operation_error,
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+            .show()
+    }
+
+    private fun showContactForm(contact: Contact? = null) {
         val form = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(24), dp(8), dp(24), dp(8))
@@ -208,6 +274,13 @@ class MainActivity : Activity() {
             getString(R.string.notes)
         )
 
+        firstName.setText(contact?.firstName.orEmpty())
+        lastName.setText(contact?.lastName.orEmpty())
+        phone.setText(contact?.phone.orEmpty())
+        email.setText(contact?.email.orEmpty())
+        address.setText(contact?.address.orEmpty())
+        notes.setText(contact?.notes.orEmpty())
+
         form.addView(firstName)
         form.addView(lastName)
         form.addView(phone)
@@ -216,7 +289,13 @@ class MainActivity : Activity() {
         form.addView(notes)
 
         val dialog = AlertDialog.Builder(this)
-            .setTitle(R.string.new_contact)
+            .setTitle(
+                if (contact == null) {
+                    R.string.new_contact
+                } else {
+                    R.string.edit_contact
+                }
+            )
             .setView(form)
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.save, null)
@@ -238,21 +317,38 @@ class MainActivity : Activity() {
                     }
 
                     try {
-                        repository.insert(
-                            Contact(
-                                firstName = nameValue,
-                                lastName = lastName.text.toString().trim(),
-                                phone = phoneValue,
-                                email = email.text.toString().trim(),
-                                address = address.text.toString().trim(),
-                                notes = notes.text.toString().trim()
-                            )
+                        val updatedContact = Contact(
+                            id = contact?.id ?: 0,
+                            firstName = nameValue,
+                            lastName = lastName.text.toString().trim(),
+                            phone = phoneValue,
+                            email = email.text.toString().trim(),
+                            address = address.text.toString().trim(),
+                            notes = notes.text.toString().trim(),
+                            createdAt = contact?.createdAt ?: 0
                         )
+
+                        if (contact == null) {
+                            repository.insert(updatedContact)
+                        } else {
+                            val updated = repository.update(updatedContact)
+
+                            if (updated == 0) {
+                                throw IllegalStateException(
+                                    "Contact could not be updated"
+                                )
+                            }
+                        }
+
                         refreshContacts()
                         dialog.dismiss()
                         Toast.makeText(
                             this,
-                            R.string.contact_saved,
+                            if (contact == null) {
+                                R.string.contact_saved
+                            } else {
+                                R.string.contact_updated
+                            },
                             Toast.LENGTH_SHORT
                         ).show()
                     } catch (exception: Exception) {

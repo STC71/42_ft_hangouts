@@ -18,5 +18,13 @@
     <string name="required_fields">Name and phone are required.</string>
     <string name="contact_saved">Contact saved successfully.</string>
     <string name="save_error">Could not save the contact.</string>
+    <string name="edit_contact">Edit contact</string>
+    <string name="delete_contact">Delete contact</string>
+    <string name="close">Close</string>
+    <string name="confirm_delete_title">Delete contact</string>
+    <string name="confirm_delete_message">Are you sure you want to delete %1$s?</string>
+    <string name="contact_updated">Contact updated successfully.</string>
+    <string name="contact_deleted">Contact deleted successfully.</string>
+    <string name="operation_error">The operation could not be completed.</string>
 </resources>
 
