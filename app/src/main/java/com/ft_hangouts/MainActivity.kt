@@ -1,6 +1,8 @@
 package com.ft_hangouts
 
+import android.Manifest
 import android.app.Activity
+import android.content.pm.PackageManager
 import android.app.AlertDialog
 import android.os.Bundle
 import android.text.InputType
@@ -31,6 +33,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         repository = ContactRepository(this)
         createScreen()
+        requestSmsPermission()
     }
 
     override fun onResume() {
@@ -41,6 +44,60 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         repository.close()
         super.onDestroy()
+    }
+
+
+    private fun requestSmsPermission() {
+        if (checkSelfPermission(Manifest.permission.RECEIVE_SMS) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+
+        if (shouldShowRequestPermissionRationale(
+                Manifest.permission.RECEIVE_SMS
+            )
+        ) {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.sms_permission_title)
+                .setMessage(R.string.sms_permission_message)
+                .setPositiveButton(R.string.sms_permission_continue) {
+                    _, _ ->
+                    requestPermissions(
+                        arrayOf(Manifest.permission.RECEIVE_SMS),
+                        SMS_PERMISSION_REQUEST
+                    )
+                }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
+        } else {
+            requestPermissions(
+                arrayOf(Manifest.permission.RECEIVE_SMS),
+                SMS_PERMISSION_REQUEST
+            )
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(
+            requestCode,
+            permissions,
+            grantResults
+        )
+
+        if (requestCode == SMS_PERMISSION_REQUEST &&
+            grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED
+        ) {
+            Toast.makeText(
+                this,
+                R.string.sms_permission_granted,
+                Toast.LENGTH_SHORT
+            ).show()
+        }
     }
 
     private fun createScreen() {
@@ -168,6 +225,23 @@ class MainActivity : Activity() {
             }
             row.addView(email)
         }
+
+        val messagesButton = Button(this).apply {
+            text = getString(R.string.open_messages)
+            setOnClickListener {
+                val intent = android.content.Intent(
+                    this@MainActivity,
+                    ConversationActivity::class.java
+                ).apply {
+                    putExtra(ConversationActivity.EXTRA_CONTACT_ID, contact.id)
+                    putExtra(ConversationActivity.EXTRA_CONTACT_NAME,
+                        "${contact.firstName} ${contact.lastName}".trim())
+                    putExtra(ConversationActivity.EXTRA_CONTACT_PHONE, contact.phone)
+                }
+                startActivity(intent)
+            }
+        }
+        row.addView(messagesButton)
 
         val params = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
@@ -378,5 +452,8 @@ class MainActivity : Activity() {
     private fun dp(value: Int): Int {
         return (value * resources.displayMetrics.density).toInt()
     }
-}
 
+    companion object {
+        private const val SMS_PERMISSION_REQUEST = 100
+    }
+}

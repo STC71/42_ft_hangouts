@@ -26,5 +26,25 @@
     <string name="contact_updated">Contact updated successfully.</string>
     <string name="contact_deleted">Contact deleted successfully.</string>
     <string name="operation_error">The operation could not be completed.</string>
+    <string name="sms_permission_title">SMS permission</string>
+    <string name="sms_permission_message">ft_hangouts needs permission to receive SMS messages and save them in your conversation history.</string>
+    <string name="sms_permission_continue">Continue</string>
+    <string name="sms_permission_granted">SMS reception enabled.</string>
+
+    <string name="open_messages">Messages</string>
+    <string name="conversation_title">Conversation with %1$s</string>
+    <string name="message_hint">Write a message</string>
+    <string name="send_message">Send</string>
+    <string name="no_messages">There are no messages yet.</string>
+    <string name="message_empty">Write a message before sending it.</string>
+    <string name="sms_send_permission_title">Permission to send SMS</string>
+    <string name="sms_send_permission_message">The app needs permission to send SMS messages.</string>
+    <string name="sms_permission_denied">Permission to send SMS was not granted.</string>
+    <string name="sms_send_error">The SMS could not be sent.</string>
+    <string name="sms_too_long">The message exceeds the limit of one SMS. Split the text and try again.</string>
+    <string name="sms_status_pending">Pending</string>
+    <string name="sms_status_sent">Sent</string>
+    <string name="sms_status_failed">Sending error</string>
+    <string name="sms_received_label">Received</string>
 </resources>
 
