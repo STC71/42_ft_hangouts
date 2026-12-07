@@ -1,0 +1,88 @@
+package com.ft_hangouts
+
+import android.app.Activity
+import android.app.Application
+import android.os.Bundle
+import android.widget.Toast
+import java.text.DateFormat
+import java.util.Date
+import java.util.Locale
+
+class HangoutsApplication : Application(), Application.ActivityLifecycleCallbacks {
+
+    private var startedActivities = 0
+
+    private val preferences by lazy {
+        getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE)
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        registerActivityLifecycleCallbacks(this)
+    }
+
+    override fun onActivityStarted(activity: Activity) {
+        if (startedActivities == 0) {
+            showLastBackgroundTime()
+        }
+
+        startedActivities++
+    }
+
+    override fun onActivityStopped(activity: Activity) {
+        startedActivities = (startedActivities - 1).coerceAtLeast(0)
+
+        if (startedActivities == 0 && !activity.isChangingConfigurations) {
+            preferences.edit()
+                .putLong(KEY_LAST_BACKGROUND, System.currentTimeMillis())
+                .apply()
+        }
+    }
+
+    private fun showLastBackgroundTime() {
+        val timestamp = preferences.getLong(KEY_LAST_BACKGROUND, 0L)
+
+        if (timestamp <= 0L) {
+            return
+        }
+
+        val formatter = DateFormat.getDateTimeInstance(
+            DateFormat.SHORT,
+            DateFormat.MEDIUM,
+            Locale.getDefault()
+        )
+
+        val formattedDate = formatter.format(Date(timestamp))
+
+        Toast.makeText(
+            applicationContext,
+            getString(R.string.last_background_message, formattedDate),
+            Toast.LENGTH_LONG
+        ).show()
+
+        preferences.edit()
+            .remove(KEY_LAST_BACKGROUND)
+            .apply()
+    }
+
+    override fun onActivityCreated(
+        activity: Activity,
+        savedInstanceState: Bundle?
+    ) = Unit
+
+    override fun onActivityResumed(activity: Activity) = Unit
+
+    override fun onActivityPaused(activity: Activity) = Unit
+
+    override fun onActivitySaveInstanceState(
+        activity: Activity,
+        outState: Bundle
+    ) = Unit
+
+    override fun onActivityDestroyed(activity: Activity) = Unit
+
+    companion object {
+        private const val PREFERENCES_NAME = "ft_hangouts_lifecycle"
+        private const val KEY_LAST_BACKGROUND = "last_background_timestamp"
+    }
+}

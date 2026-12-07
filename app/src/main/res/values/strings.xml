@@ -46,5 +46,6 @@
     <string name="sms_status_sent">Sent</string>
     <string name="sms_status_failed">Sending error</string>
     <string name="sms_received_label">Received</string>
+    <string name="last_background_message">The last time you left ft_hangouts was %1$s.</string>
 </resources>
 

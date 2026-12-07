@@ -264,9 +264,9 @@ class MainActivity : Activity() {
 
         val details = buildString {
             append("${getString(R.string.phone)}: ${contact.phone}")
-            append("\\n${getString(R.string.email)}: ${contact.email}")
-            append("\\n${getString(R.string.address)}: ${contact.address}")
-            append("\\n${getString(R.string.notes)}: ${contact.notes}")
+            append("\n${getString(R.string.email)}: ${contact.email}")
+            append("\n${getString(R.string.address)}: ${contact.address}")
+            append("\n${getString(R.string.notes)}: ${contact.notes}")
         }
 
         AlertDialog.Builder(this)
