@@ -3,7 +3,7 @@
 [![Android SDK](https://img.shields.io/badge/Android%20SDK-API%2036%20%7C%20Min%2023-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.3.20-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![SQLite](https://img.shields.io/badge/SQLite-Database%20Engine-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org)
-[![Languages](https://img.shields.io/badge/Default%20Lang-Español%20(es)%20%2B%2010%20Langs-FF6F00?style=for-the-badge&logo=googletranslate&logoColor=white)](https://developer.android.com)
+[![Idiomas](https://img.shields.io/badge/Idiomas-10%20Idiomas%20%C2%B7%20Espa%C3%B1ol%20predeterminado-FF6F00?style=for-the-badge&logo=googletranslate&logoColor=white)](https://developer.android.com)
 [![Gradle](https://img.shields.io/badge/Gradle-8.13-02303A?style=for-the-badge&logo=gradle&logoColor=white)](https://gradle.org)
 [![42 Network](https://img.shields.io/badge/42%20Network-42%20Málaga-000000?style=for-the-badge&logo=42&logoColor=white)](https://42malaga.com)
 
@@ -23,7 +23,7 @@
 - [2. ✨ Funcionalidades Principales](#2--funcionalidades-principales)
 - [3. 🏗️ Arquitectura y Patrones de Diseño](#3--arquitectura-y-patrones-de-diseño)
 - [4. 📂 Navegación por la Documentación y Estructura](#4--navegación-por-la-documentación-y-estructura)
-- [5. 🌐 Motor Multilingüe (Español Predeterminado + 10 Idiomas)](#5--motor-multilingüe-español-predeterminado--10-idiomas)
+- [5. 🌐 Motor Multilingüe (10 Idiomas · Español Predeterminado)](#5--motor-multilingüe-10-idiomas--español-predeterminado)
 - [6. 🗄️ Resumen de Base de Datos SQLite](#6--resumen-de-base-de-datos-sqlite)
 - [7. ⏱️ Gestión del Ciclo de Vida de la Aplicación](#7--gestión-del-ciclo-de-vida-de-la-aplicación)
 - [8. 🚀 Compilación y Ejecución Rápida](#8--compilación-y-ejecución-rápida)
@@ -35,7 +35,7 @@
 
 **ft_hangouts** es una aplicación nativa de Android desarrollada dentro del plan de estudios principal de la red **42 Network** (42 Málaga). Su propósito es implementar un cliente completo de mensajería SMS y gestión de contactos utilizando tecnologías nativas de Android sin librerías externas de terceros.
 
-El proyecto destaca por su **interfaz de usuario 100% programática en Kotlin**, prescindiendo de archivos XML de layout, navegación con botones de retorno, icono adaptativo transparente configurado en el manifiesto (`@mipmap/ic_launcher`) y **soporte dinámico en tiempo de ejecución para 10 idiomas**, con **Español (`es`) como idioma predeterminado oficial**.
+El proyecto destaca por su **interfaz de usuario 100% programática en Kotlin**, prescindiendo de archivos XML de layout, navegación con botones de retorno, icono de aplicación personalizado en formato PNG generado a partir de `icono.gif` con transparencia para todas las densidades mipmap (`@mipmap/ic_launcher`) y **soporte dinámico en tiempo de ejecución para 10 idiomas**, con **Español (`es`) como idioma predeterminado oficial**.
 
 [⬆️ Volver arriba](#-ft_hangouts--aplicación-nativa-de-contactos-y-mensajería-sms)
 
@@ -50,7 +50,7 @@ El proyecto destaca por su **interfaz de usuario 100% programática en Kotlin**,
 | **🌐 Selector de 10 Idiomas** | Idioma predeterminado **Español (`es`)**, intercambiable en vivo con Inglés, Portugués, Francés, Alemán, Italiano, Ucraniano, Coreano, Japonés y Árabe. | `LocaleHelper`, selector de banderas en `MainActivity` |
 | **🔄 Botón "Volver Atrás"** | Navegación intuitiva en cabeceras UI mediante botón con icono `←`. | `ConversationActivity`, `MainActivity` |
 | **⏱️ Monitor de Salida a Segundo Plano** | Muestra un mensaje `Toast` en el idioma activo con la fecha/hora exacta en la que se dejó la aplicación al regresar. | `HangoutsApplication`, `ActivityLifecycleCallbacks` |
-| **📱 Icono de Aplicación Vinculado** | Generado a partir de `imgs/icono.gif` transparente y conectado explícitamente en `AndroidManifest.xml`. | `AndroidManifest.xml`, `res/mipmap-*/ic_launcher.png` |
+| **📱 Icono de Aplicación Personalizado** | Generado en formato PNG transparente a partir de `imgs/icono.gif` e integrado en `AndroidManifest.xml`. | `AndroidManifest.xml`, `res/mipmap-*/ic_launcher.png` |
 
 [⬆️ Volver arriba](#-ft_hangouts--aplicación-nativa-de-contactos-y-mensajería-sms)
 
@@ -109,9 +109,9 @@ graph TD
 
 ### 📚 Documentación Principal de la Raíz:
 - 📖 [**HOW_TO_RUN.md**](./HOW_TO_RUN.md) — Guía detallada para ejecutar el proyecto desde Android Studio, mediante terminal (CLI) con emuladores y acceso a SQLite con `run-as`.
-- 💡 [**Kotlin.md**](./Kotlin.md) — Guía técnica completa sobre las características de Kotlin 2.3.20 utilizadas.
+- 💡 [**Kotlin.md**](./Kotlin.md) — Guía técnica completa sobre las características de Kotlin 2.3.20 utilizadas (`firstOrNull()`, `?:`, `apply`, `by lazy`, `copy()`, `.use`).
 - 🗄️ [**SQLite.md**](./SQLite.md) — Manual amigable sobre SQLite en Android, explicado con analogías cotidianas, esquemas SQL, transacciones y repositorios.
-- 🤖 [**AndroidFramework.md**](./AndroidFramework.md) — Arquitectura del sistema Android, soporte multilingüe (Español predeterminado + 10 idiomas), icono adaptativo vinculado e interfaz programática.
+- 🤖 [**AndroidFramework.md**](./AndroidFramework.md) — Arquitectura del sistema Android, soporte multilingüe (Español predeterminado + 10 idiomas), icono PNG vinculado e interfaz programática.
 
 ### 📁 Documentación de Subcarpetas y Módulos:
 - 📦 [**app/README.md**](./app/README.md) — Documentación del módulo principal Android y Gradle.
@@ -127,7 +127,7 @@ graph TD
 
 ---
 
-## 5. 🌐 Motor Multilingüe (Español Predeterminado + 10 Idiomas)
+## 5. 🌐 Motor Multilingüe (10 Idiomas · Español Predeterminado)
 
 El idioma predeterminado de la aplicación es el **Español (`es`)**.
 Es intercambiable dinámicamente mediante la barra superior en `MainActivity`:

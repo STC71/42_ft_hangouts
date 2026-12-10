@@ -4,15 +4,15 @@
 [![JVM](https://img.shields.io/badge/JVM%20Target-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://www.oracle.com/java/)
 [![Architecture](https://img.shields.io/badge/Architecture-Clean%20%2B%20Repository-00599C?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com/topic/architecture)
 
-Este documento ofrece un análisis técnico profundo de las **características del lenguaje Kotlin (versión 2.3.20)**, los patrones de diseño, las abstracciones de Android y las decisiones arquitectónicas implementadas en **`ft_hangouts`**.
+Este documento ofrece un análisis técnico y didáctico profundo de las **características del lenguaje Kotlin (versión 2.3.20)**, los patrones de diseño, las abstracciones de Android y las decisiones arquitectónicas implementadas en **`ft_hangouts`**.
 
 ---
 
 ## 📑 Tabla de Contenidos
 - [1. 🎯 Resumen Arquitectónico](#1--resumen-arquitectónico)
 - [2. 💡 Idiomas y Funcionalidades Clave de Kotlin](#2--idiomas-y-funcionalidades-clave-de-kotlin)
-  - [2.1 Null Safety y Programación Defensiva (`?`, `?:`, `orEmpty()`)](#21-null-safety-y-programación-defensiva---orempty)
-  - [2.2 Data Classes e Inmutabilidad (`Contact`, `Message`)](#22-data-classes-e-inmutabilidad-contact-message)
+  - [2.1 Null Safety y Programación Defensiva (`firstOrNull()`, `?:`, `orEmpty()`)](#21-null-safety-y-programación-defensiva-firstornull---orempty)
+  - [2.2 Data Classes e Inmutabilidad con `.copy()`](#22-data-classes-e-inmutabilidad-con-copy)
   - [2.3 Funciones de Alcance / Scope Functions (`apply`, `use`, `run`)](#23-funciones-de-alcance--scope-functions-apply-use-run)
   - [2.4 Inicialización Perezosa (`by lazy`)](#24-inicialización-perezosa-by-lazy)
   - [2.5 Enums y Estados de Dominio Tipados (`MessageDirection`)](#25-enums-y-estados-de-dominio-tipados-messagedirection)
@@ -22,7 +22,7 @@ Este documento ofrece un análisis técnico profundo de las **características d
   - [3.1 Eliminando la Inflación XML](#31-eliminando-la-inflación-xml)
   - [3.2 Jerarquías de Vistas y LayoutParams Programáticos](#32-jerarquías-de-vistas-y-layoutparams-programáticos)
   - [3.3 Cálculo Dinámico de Densidad de Píxeles (`dp`)](#33-cálculo-dinámico-de-densidad-de-píxeles-dp)
-- [4. 🗄️ Capa de Acceso a Datos y Repositorios](#4--capa-de-acceso-a-datos-y-repositorios)
+- [4. 🗄️ Capa de Acceso a Datos y Cierre Automático con `.use`](#4--capa-de-acceso-a-datos-y-cierre-automático-con-use)
   - [4.1 Gestión de Cursors y Recursos con `.use`](#41-gestión-de-cursors-y-recursos-con-use)
 - [5. ⏱️ Ciclo de Vida y Concurrencia Asíncrona](#5--ciclo-de-vida-y-concurrencia-asíncrona)
   - [5.1 Callback Global de Ciclo de Vida (`ActivityLifecycleCallbacks`)](#51-callback-global-de-ciclo-de-vida-activitylifecyclecallbacks)
@@ -48,26 +48,39 @@ Este documento ofrece un análisis técnico profundo de las **características d
 
 ## 2. 💡 Idiomas y Funcionalidades Clave de Kotlin
 
-### 2.1 Null Safety y Programación Defensiva (`?`, `?:`, `orEmpty()`)
+### 2.1 Null Safety y Programación Defensiva (`firstOrNull()`, `?:`, `orEmpty()`)
 
-El sistema de tipos de Kotlin distingue tipos que admiten nulos (`T?`) de los que no (`T`), eliminando excepciones en tiempo de ejecución tipo `NullPointerException`.
+El sistema de tipos de Kotlin distingue explícitamente entre referencias que admiten nulos (`T?`) y referencias no nulas (`T`), eliminando por completo los errores en tiempo de ejecución de tipo `NullPointerException` (NPE).
 
+#### Código de Ejemplo de `SmsReceiver.kt`:
 ```kotlin
 val smsParts = Telephony.Sms.Intents.getMessagesFromIntent(intent)
 val firstPart = smsParts.firstOrNull() ?: return
 val sender = firstPart.originatingAddress ?: return
 val body = smsParts.joinToString("") { it.messageBody.orEmpty() }
+
+if (body.isBlank()) {
+    return
+}
 ```
+
+#### Explicación Didáctica Detallada:
+1. **`firstOrNull()`**: A diferencia del acceso directo por índice `smsParts[0]` (que lanzaría una excepción `IndexOutOfBoundsException` si el array estuviera vacío), `firstOrNull()` devuelve el primer elemento si existe, o `null` si el array está vacío de forma 100% segura.
+2. **Operador Elvis `?: return`**: Funciona como una "cláusula de guarda" (*guard clause*). Evalúa la expresión de la izquierda; si el resultado es `null`, ejecuta la instrucción de la derecha (en este caso, un `return` temprano que aborta la función inmediatamente). Esto evita anidar bloques `if (x != null)` infinitos.
+3. **`orEmpty()`**: Es una función de extensión aplicable a cadenas nulas (`String?`). Si la propiedad `messageBody` es `null`, `orEmpty()` devuelve una cadena vacía `""` no nula garantizada, permitiendo llamar a `joinToString("")` con total seguridad de tipos.
 
 [⬆️ Volver arriba](#-kotlin-architecture--technical-deep-dive--ft_hangouts)
 
 ---
 
-### 2.2 Data Classes e Inmutabilidad (`Contact`, `Message`)
+### 2.2 Data Classes e Inmutabilidad con `.copy()`
 
-Las *Data Classes* generan automáticamente métodos estructurales (`equals()`, `hashCode()`, `toString()`, `copy()`):
+Las **Data Classes** en Kotlin son clases cuyo propósito principal es almacenar datos. Al anteponer la palabra clave `data`, el compilador genera automáticamente los métodos `equals()`, `hashCode()`, `toString()`, las funciones de desestructuración `componentN()` y el método de copia `.copy()`.
 
+#### Código de Ejemplo de `Contact.kt`:
 ```kotlin
+package com.ft_hangouts.domain.model
+
 data class Contact(
     val id: Long = 0,
     val firstName: String,
@@ -81,12 +94,23 @@ data class Contact(
 )
 ```
 
+#### Explicación Didáctica Detallada:
+1. **Campos Inmutables (`val`)**: Todas las propiedades están definidas como `val` (solo lectura). Una vez que se crea una instancia de `Contact`, sus valores no pueden ser alterados directamente, garantizando la seguridad en entornos multihilo.
+2. **Valores por Defecto**: Parámetros como `lastName: String = ""` permiten instanciar contactos pasando únicamente los campos obligatorios (`firstName` y `phone`), evitando la sobrecarga manual de constructores típica de Java.
+3. **Copia Inmutable con `.copy()`**: Cuando un contacto existente se guarda en la base de datos y se genera su nuevo ID autoincremental, en lugar de modificar el objeto original, creamos una nueva instancia inmutable modificando únicamente el campo `id`:
+   ```kotlin
+   val contactConId = newContact.copy(id = newGeneratedId)
+   ```
+
 [⬆️ Volver arriba](#-kotlin-architecture--technical-deep-dive--ft_hangouts)
 
 ---
 
 ### 2.3 Funciones de Alcance / Scope Functions (`apply`, `use`, `run`)
 
+Las **Scope Functions** ejecutan un bloque de código dentro del contexto de un objeto.
+
+#### Código de Ejemplo de `MainActivity.kt`:
 ```kotlin
 val header = TextView(this).apply {
     text = getString(R.string.app_name)
@@ -99,17 +123,27 @@ val header = TextView(this).apply {
 }
 ```
 
+#### Explicación Didáctica Detallada:
+- **`apply`**: Pasa el objeto recién creado (`TextView`) como el receptor `this` dentro del bloque de código. Esto permite llamar consecutivamente a todos los métodos de configuración (`text = ...`, `textSize = ...`, `setBackgroundColor(...)`) sin necesidad de repetir la variable `header.text = ...`, `header.textSize = ...` en cada línea. Al finalizar el bloque, `apply` devuelve el propio objeto configurado de forma fluida.
+
 [⬆️ Volver arriba](#-kotlin-architecture--technical-deep-dive--ft_hangouts)
 
 ---
 
 ### 2.4 Inicialización Perezosa (`by lazy`)
 
+La delegación de propiedades mediante **`by lazy`** aplaza la instanciación de un objeto pesado hasta el momento preciso en que el código intenta acceder a él por primera vez.
+
+#### Código de Ejemplo de `HangoutsApplication.kt`:
 ```kotlin
 private val preferences by lazy {
     getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE)
 }
 ```
+
+#### Explicación Didáctica Detallada:
+- En Java, la lectura de `SharedPreferences` suele realizarse inmediatamente en `onCreate()`, consumiendo memoria e I/O de disco al arrancar la aplicación.
+- Con `by lazy`, la llamada a `getSharedPreferences(...)` no se ejecuta al instanciar `HangoutsApplication`, sino únicamente la primera vez que la función `showLastBackgroundTime()` necesita leer o escribir una preferencia. Además, el valor se almacena en caché y es seguro frente a múltiples hilos (*thread-safe*).
 
 [⬆️ Volver arriba](#-kotlin-architecture--technical-deep-dive--ft_hangouts)
 
@@ -117,6 +151,9 @@ private val preferences by lazy {
 
 ### 2.5 Enums y Estados de Dominio Tipados (`MessageDirection`)
 
+Los tipos enumerados (`enum class`) definen un conjunto cerrado de constantes válidas para representar estados del dominio.
+
+#### Código de Ejemplo de `Message.kt`:
 ```kotlin
 enum class MessageDirection {
     INCOMING,
@@ -124,19 +161,35 @@ enum class MessageDirection {
 }
 ```
 
+#### Explicación Didáctica Detallada:
+- **Prevención de Errores de Cadena**: En lugar de representar la dirección de un mensaje con cadenas de texto libres como `"IN"` u `"OUT"` (propensas a errores tipográficos), se utiliza `MessageDirection`. El compilador de Kotlin verifica en tiempo de compilación que únicamente se utilicen los valores del Enum, garantizando la integridad de la lógica de negocio.
+
 [⬆️ Volver arriba](#-kotlin-architecture--technical-deep-dive--ft_hangouts)
 
 ---
 
 ### 2.6 Objetos Singleton y Contratos (`DatabaseContract`)
 
+La palabra clave **`object`** en Kotlin declara e instanciar al mismo tiempo una clase Singleton (una única instancia compartida en toda la aplicación).
+
+#### Código de Ejemplo de `DatabaseContract.kt`:
 ```kotlin
 object DatabaseContract {
     const val DATABASE_NAME = "ft_hangouts.db"
     const val DATABASE_VERSION = 1
-    // ...
+
+    object Contacts {
+        const val TABLE = "contacts"
+        const val ID = "id"
+        const val FIRST_NAME = "first_name"
+        const val PHONE = "phone"
+        // ...
+    }
 }
 ```
+
+#### Explicación Didáctica Detallada:
+- **Patrón Singleton Sin Boilerplate**: En Java, implementar un Singleton requiere un constructor privado, una variable estática privada y un método `getInstance()` con bloque sincronizado `synchronized`. En Kotlin, la palabra clave `object` crea automáticamente un Singleton inicializado de forma perezosa y seguro ante hilos.
 
 [⬆️ Volver arriba](#-kotlin-architecture--technical-deep-dive--ft_hangouts)
 
@@ -144,11 +197,15 @@ object DatabaseContract {
 
 ### 2.7 Companion Objects y Constantes Estáticas
 
+Kotlin no dispone de la palabra clave `static`. En su lugar, los miembros que deben pertenecer a la clase en lugar de a sus instancias se agrupan dentro de un **`companion object`**.
+
+#### Código de Ejemplo de `ConversationActivity.kt`:
 ```kotlin
 companion object {
     const val EXTRA_CONTACT_ID = "contact_id"
     const val EXTRA_CONTACT_NAME = "contact_name"
     const val EXTRA_CONTACT_PHONE = "contact_phone"
+    private const val SEND_PERMISSION_REQUEST = 101
 }
 ```
 
@@ -197,10 +254,13 @@ private fun dp(value: Int): Int {
 
 ---
 
-## 4. 🗄️ Capa de Acceso a Datos y Repositorios
+## 4. 🗄️ Capa de Acceso a Datos y Cierre Automático con `.use`
 
 ### 4.1 Gestión de Cursors y Recursos con `.use`
 
+Kotlin proporciona la función de extensión **`.use`** para todos los recursos que implementan la interfaz `Closeable` o `AutoCloseable` (como los `Cursor` de SQLite).
+
+#### Código de Ejemplo de `ContactRepository.kt`:
 ```kotlin
 fun getAll(): List<Contact> {
     val contacts = mutableListOf<Contact>()
@@ -227,6 +287,10 @@ fun getAll(): List<Contact> {
     return contacts
 }
 ```
+
+#### Explicación Didáctica Detallada:
+- En Java, para evitar fugas de memoria (*Memory Leaks*), es necesario escribir un bloque `try-finally` propenso a errores, cerrando el cursor en el bloque `finally` con comprobaciones de nulos.
+- El operador **`.use`** ejecuta el bloque lambda pasando el `cursor` como parámetro y **garantiza el cierre automático del cursor al finalizar el bloque**, incluso si se produce una excepción durante la lectura.
 
 [⬆️ Volver arriba](#-kotlin-architecture--technical-deep-dive--ft_hangouts)
 
