@@ -3,6 +3,7 @@
 [![Android SDK](https://img.shields.io/badge/Android%20SDK-API%2036%20%7C%20Min%2023-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![SQLite](https://img.shields.io/badge/SQLite-Database%20Engine-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org)
+[![Languages](https://img.shields.io/badge/Languages-10%20Languages%20%2B%20RTL-FF6F00?style=for-the-badge&logo=googletranslate&logoColor=white)](https://developer.android.com)
 [![Gradle](https://img.shields.io/badge/Gradle-8.11.1-02303A?style=for-the-badge&logo=gradle&logoColor=white)](https://gradle.org)
 [![42 Network](https://img.shields.io/badge/42%20Network-42%20Málaga-000000?style=for-the-badge&logo=42&logoColor=white)](https://42malaga.com)
 
@@ -22,9 +23,9 @@
 - [2. ✨ Funcionalidades Principales](#2--funcionalidades-principales)
 - [3. 🏗️ Arquitectura y Patrones de Diseño](#3--arquitectura-y-patrones-de-diseño)
 - [4. 📂 Navegación por la Documentación y Estructura](#4--navegación-por-la-documentación-y-estructura)
-- [5. 🗄️ Resumen de Base de Datos SQLite](#5--resumen-de-base-de-datos-sqlite)
-- [6. ⏱️ Gestión del Ciclo de Vida de la Aplicación](#6--gestión-del-ciclo-de-vida-de-la-aplicación)
-- [7. 📲 Sistema de Mensajería SMS](#7--sistema-de-mensajería-sms)
+- [5. 🌐 Motor Multilingüe (10 Idiomas)](#5--motor-multilingüe-10-idiomas)
+- [6. 🗄️ Resumen de Base de Datos SQLite](#6--resumen-de-base-de-datos-sqlite)
+- [7. ⏱️ Gestión del Ciclo de Vida de la Aplicación](#7--gestión-del-ciclo-de-vida-de-la-aplicación)
 - [8. 🚀 Compilación y Ejecución Rápida](#8--compilación-y-ejecución-rápida)
 - [9. 📜 Licencia y Agradecimientos](#9--licencia-y-agradecimientos)
 
@@ -34,7 +35,7 @@
 
 **ft_hangouts** es una aplicación nativa de Android desarrollada dentro del plan de estudios principal de la red **42 Network** (42 Málaga). Su propósito es implementar un cliente completo de mensajería SMS y gestión de contactos utilizando tecnologías nativas de Android sin librerías externas de terceros.
 
-El proyecto destaca por su **interfaz de usuario 100% programática en Kotlin**, prescindiendo de archivos XML de layout. Cada vista, botón, lista e input se construye y posiciona dinámicamente en código, lo que garantiza un control absoluto sobre el árbol de vistas, menor huella de memoria y compilación optimizada.
+El proyecto destaca por su **interfaz de usuario 100% programática en Kotlin**, prescindiendo de archivos XML de layout, navegación con botones de retorno, icono adaptativo transparente y **soporte dinámico en tiempo de ejecución para 10 idiomas** con soporte para caracteres no latinos y direccionalidad RTL.
 
 [⬆️ Volver arriba](#-ft_hangouts--aplicación-nativa-de-contactos-y-mensajería-sms)
 
@@ -46,10 +47,10 @@ El proyecto destaca por su **interfaz de usuario 100% programática en Kotlin**,
 | :--- | :--- | :--- |
 | **👤 Gestión de Contactos (CRUD)** | Crear, consultar, editar y eliminar contactos con nombre, apellidos, teléfono, email, dirección y notas. | `MainActivity`, `ContactRepository`, `DatabaseHelper` |
 | **💬 Mensajería SMS Bidireccional** | Enviar y recibir mensajes SMS en tiempo real vinculados automáticamente a los contactos. | `ConversationActivity`, `SmsReceiver`, `SmsSentReceiver`, `MessageRepository` |
-| **⏱️ Monitor de Salida a Segundo Plano** | Muestra un mensaje `Toast` con la fecha/hora exacta en la que se dejó la aplicación al regresar a ella. | `HangoutsApplication`, `Application.ActivityLifecycleCallbacks` |
-| **🎨 Interfaz 100% Programática** | Diseño UI construido completamente en Kotlin puro sin archivos XML de layout. | `LinearLayout`, `TextView`, `EditText`, `ScrollView`, `Button` |
-| **🌐 Soporte Multilingüe** | Internacionalización nativa con soporte para Español e Inglés. | `res/values/strings.xml`, `res/values-es/strings.xml` |
-| **🗄️ Persistencia Relacional** | Base de datos SQLite con claves foráneas, borrado en cascada e índices optimizados. | `ft_hangouts.db`, `DatabaseContract` |
+| **🌐 Selector de 10 Idiomas** | Cambio dinámico entre Español, Inglés, Portugués, Francés, Alemán, Italiano, Ucraniano, Coreano, Japonés y Árabe. | `LocaleHelper`, selector de banderas en `MainActivity` |
+| **🔄 Botón "Volver Atrás"** | Navegación intuitiva en cabeceras UI mediante botón con icono `←`. | `ConversationActivity`, `MainActivity` |
+| **⏱️ Monitor de Salida a Segundo Plano** | Muestra un mensaje `Toast` con la fecha/hora exacta en la que se dejó la aplicación al regresar. | `HangoutsApplication`, `ActivityLifecycleCallbacks` |
+| **📱 Icono de Aplicación Personalizado** | Generado a partir de `imgs/icono.gif` transparente para todas las densidades mipmap. | `res/mipmap-*/ic_launcher.png` |
 
 [⬆️ Volver arriba](#-ft_hangouts--aplicación-nativa-de-contactos-y-mensajería-sms)
 
@@ -57,13 +58,11 @@ El proyecto destaca por su **interfaz de usuario 100% programática en Kotlin**,
 
 ## 3. 🏗️ Arquitectura y Patrones de Diseño
 
-El proyecto aplica una **Arquitectura en Capas Limpias** (*Clean Layered Architecture*):
-
 ```mermaid
 graph TD
     subgraph Capa de Presentación / UI
-        MA[MainActivity - Lista de Contactos]
-        CA[ConversationActivity - Chat SMS]
+        MA[MainActivity - Lista de Contactos & Selector Idiomas]
+        CA[ConversationActivity - Chat SMS & Botón Volver]
         HA[HangoutsApplication - Lifecycle Tracker]
     end
 
@@ -72,7 +71,8 @@ graph TD
         SSR[SmsSentReceiver - Confirmación de Envío]
     end
 
-    subgraph Capa de Dominio
+    subgraph Capa de Dominio & Idiomas
+        LOC[LocaleHelper - Controlador 10 Idiomas]
         CModel[Modelo Contact]
         MModel[Modelo Message]
     end
@@ -84,6 +84,8 @@ graph TD
         DB[(Base de Datos SQLite: ft_hangouts.db)]
     end
 
+    MA --> LOC
+    CA --> LOC
     MA --> CR
     CA --> MR
     SR --> CR
@@ -104,12 +106,11 @@ graph TD
 
 ## 4. 📂 Navegación por la Documentación y Estructura
 
-Toda la documentación del proyecto sigue una línea estética, estructural y pedagógica uniforme. Puedes profundizar en cada aspecto del proyecto mediante los siguientes documentos:
-
 ### 📚 Documentación Principal de la Raíz:
-- 📖 [**HOW_TO_RUN.md**](./HOW_TO_RUN.md) — Guía detallada paso a paso para ejecutar el proyecto desde Android Studio, mediante línea de comandos (CLI) con emulador y para desplegarlo en un móvil físico.
+- 📖 [**HOW_TO_RUN.md**](./HOW_TO_RUN.md) — Guía detallada paso a paso para ejecutar el proyecto desde Android Studio, mediante terminal (CLI) con emulador y para desplegarlo en un móvil físico.
 - 💡 [**Kotlin.md**](./Kotlin.md) — Guía técnica completa sobre los patrones y características de Kotlin utilizados (Null Safety, Data Classes, Scope Functions, Concurrencia, UI Programática).
 - 🗄️ [**SQLite.md**](./SQLite.md) — Manual amigable sobre SQLite en Android, explicado con analogías cotidianas, esquemas SQL, transacciones y repositorios.
+- 🤖 [**AndroidFramework.md**](./AndroidFramework.md) — Arquitectura del sistema Android, soporte multilingüe (10 idiomas, caracteres no latinos, RTL), icono de aplicación y navegación.
 
 ### 📁 Documentación de Subcarpetas y Módulos:
 - 📦 [**app/README.md**](./app/README.md) — Documentación del módulo principal Android y Gradle.
@@ -125,7 +126,19 @@ Toda la documentación del proyecto sigue una línea estética, estructural y pe
 
 ---
 
-## 5. 🗄️ Resumen de Base de Datos SQLite
+## 5. 🌐 Motor Multilingüe (10 Idiomas)
+
+Soporta 10 idiomas intercambiables mediante la barra superior en `MainActivity`:
+- 🇪🇸 **Español** (`es`) | 🇬🇧 **English** (`en`) | 🇵🇹 **Português** (`pt`) | 🇫🇷 **Français** (`fr`) | 🇩🇪 **Deutsch** (`de`)
+- 🇮🇹 **Italiano** (`it`) | 🇺🇦 **Українська** (`uk`) | 🇰🇷 **한국어** (`ko`) | 🇯🇵 **日本語** (`ja`) | 🇸🇦 **العربية** (`ar`)
+
+Para más detalles sobre el tratamiento de alfabetos no latinos y la direccionalidad RTL, consulta [AndroidFramework.md](./AndroidFramework.md).
+
+[⬆️ Volver arriba](#-ft_hangouts--aplicación-nativa-de-contactos-y-mensajería-sms)
+
+---
+
+## 6. 🗄️ Resumen de Base de Datos SQLite
 
 El proyecto utiliza una base de datos SQLite relacional llamada **`ft_hangouts.db`**.
 
@@ -163,7 +176,7 @@ Para una explicación interactiva con ejemplos cotidianos e instrucciones paso a
 
 ---
 
-## 6. ⏱️ Gestión del Ciclo de Vida de la Aplicación
+## 7. ⏱️ Gestión del Ciclo de Vida de la Aplicación
 
 La clase `HangoutsApplication` intercepta los eventos globales de la aplicación mediante `Application.ActivityLifecycleCallbacks`.
 
@@ -171,7 +184,6 @@ La clase `HangoutsApplication` intercepta los eventos globales de la aplicación
 override fun onActivityStopped(activity: Activity) {
     startedActivities = (startedActivities - 1).coerceAtLeast(0)
 
-    // Si no quedan actividades iniciadas y NO es una rotación de pantalla
     if (startedActivities == 0 && !activity.isChangingConfigurations) {
         preferences.edit()
             .putLong(KEY_LAST_BACKGROUND, System.currentTimeMillis())
@@ -179,18 +191,6 @@ override fun onActivityStopped(activity: Activity) {
     }
 }
 ```
-
-Al volver a entrar a la aplicación, se calcula el tiempo guardado y se muestra un aviso flotante (`Toast`) informando al usuario la fecha y hora exacta en la que se envió la app a segundo plano.
-
-[⬆️ Volver arriba](#-ft_hangouts--aplicación-nativa-de-contactos-y-mensajería-sms)
-
----
-
-## 7. 📲 Sistema de Mensajería SMS
-
-1. **Recepción Asíncrona**: `SmsReceiver` intercepta la acción `android.provider.Telephony.SMS_RECEIVED`. Utiliza `goAsync()` para delegar las operaciones de base de datos a un hilo secundario sin bloquear la interfaz.
-2. **Emparejamiento de Contactos**: Si llega un SMS de un número no guardado, se crea automáticamente un nuevo contacto con dicho número.
-3. **Estado de Envío**: `SmsSentReceiver` recibe las confirmaciones del sistema operativo y actualiza el estado del mensaje a `SENT` o `FAILED`.
 
 [⬆️ Volver arriba](#-ft_hangouts--aplicación-nativa-de-contactos-y-mensajería-sms)
 

@@ -3,6 +3,7 @@ package com.ft_hangouts
 import android.Manifest
 import android.app.Activity
 import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Typeface
@@ -31,6 +32,10 @@ class ConversationActivity : Activity() {
     private var contactName = ""
     private var contactPhone = ""
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LocaleHelper.applyLocale(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         contactId = intent.getLongExtra(EXTRA_CONTACT_ID, -1)
@@ -57,24 +62,50 @@ class ConversationActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(0xFFF4F6F8.toInt())
         }
-        val header = TextView(this).apply {
+
+        val headerRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundColor(0xFF24364B.toInt())
+            setPadding(dp(12), dp(12), dp(16), dp(12))
+        }
+
+        val backButton = Button(this).apply {
+            text = getString(R.string.back_button)
+            textSize = 14f
+            setTextColor(0xFFFFFFFF.toInt())
+            setBackgroundColor(0x33FFFFFF.toInt())
+            setOnClickListener { finish() }
+        }
+
+        val title = TextView(this).apply {
             text = getString(R.string.conversation_title, contactName)
-            textSize = 20f
+            textSize = 18f
             setTypeface(null, Typeface.BOLD)
             setTextColor(0xFFFFFFFF.toInt())
-            setPadding(dp(18), dp(20), dp(18), dp(20))
-            setBackgroundColor(0xFF24364B.toInt())
+            setPadding(dp(12), 0, 0, 0)
         }
+
+        headerRow.addView(backButton)
+        headerRow.addView(
+            title,
+            LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
+            )
+        )
+
         messagesLayout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12), dp(12), dp(12), dp(12))
         }
+
         val scroll = ScrollView(this).apply {
             addView(messagesLayout)
         }
+
         val composer = createComposer()
 
-        root.addView(header)
+        root.addView(headerRow)
         root.addView(
             scroll,
             LinearLayout.LayoutParams(
@@ -219,8 +250,10 @@ class ConversationActivity : Activity() {
             textSize = 16f
             setTextColor(0xFF202124.toInt())
         }
+        val langCode = LocaleHelper.getLanguage(this)
+        val currentLocale = Locale.forLanguageTag(langCode)
         val date = SimpleDateFormat(
-            "dd/MM/yyyy HH:mm", Locale.getDefault()
+            "dd/MM/yyyy HH:mm", currentLocale
         ).format(Date(message.timestamp))
         val status = when (message.status) {
             "SENT" -> getString(R.string.sms_status_sent)

@@ -2,6 +2,7 @@ package com.ft_hangouts
 
 import android.app.Activity
 import android.app.Application
+import android.content.Context
 import android.os.Bundle
 import android.widget.Toast
 import java.text.DateFormat
@@ -14,6 +15,10 @@ class HangoutsApplication : Application(), Application.ActivityLifecycleCallback
 
     private val preferences by lazy {
         getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE)
+    }
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(LocaleHelper.applyLocale(base))
     }
 
     override fun onCreate() {
@@ -46,10 +51,13 @@ class HangoutsApplication : Application(), Application.ActivityLifecycleCallback
             return
         }
 
+        val langCode = LocaleHelper.getLanguage(this)
+        val currentLocale = Locale.forLanguageTag(langCode)
+
         val formatter = DateFormat.getDateTimeInstance(
             DateFormat.SHORT,
             DateFormat.MEDIUM,
-            Locale.getDefault()
+            currentLocale
         )
 
         val formattedDate = formatter.format(Date(timestamp))

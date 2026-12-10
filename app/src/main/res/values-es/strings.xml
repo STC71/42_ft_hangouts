@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ft_hangouts</string>
-    <string name="welcome_message">ft_hangouts\n\nProyecto Android nativo\n\n42 Málaga</string>
+    <string name="welcome_message">ft_hangouts\n\nProyecto nativo de Android\n\n42 Málaga</string>
     <string name="contacts">Contactos</string>
     <string name="contact_count">Contactos: %1$d</string>
-    <string name="empty_contacts">Todavía no hay contactos.\n¡Añade tu primer contacto!</string>
+    <string name="empty_contacts">Aún no hay contactos.\n¡Añade tu primer contacto!</string>
     <string name="add_contact">Añadir contacto</string>
     <string name="new_contact">Nuevo contacto</string>
     <string name="first_name">Nombre *</string>
@@ -15,19 +15,19 @@
     <string name="notes">Notas</string>
     <string name="cancel">Cancelar</string>
     <string name="save">Guardar</string>
-    <string name="required_fields">El nombre y el teléfono son obligatorios.</string>
+    <string name="required_fields">Nombre y teléfono son obligatorios.</string>
     <string name="contact_saved">Contacto guardado correctamente.</string>
-    <string name="save_error">No se ha podido guardar el contacto.</string>
+    <string name="save_error">No se pudo guardar el contacto.</string>
     <string name="edit_contact">Editar contacto</string>
     <string name="delete_contact">Eliminar contacto</string>
     <string name="close">Cerrar</string>
     <string name="confirm_delete_title">Eliminar contacto</string>
-    <string name="confirm_delete_message">¿Seguro que quieres eliminar a %1$s?</string>
+    <string name="confirm_delete_message">¿Estás seguro de que deseas eliminar a %1$s?</string>
     <string name="contact_updated">Contacto actualizado correctamente.</string>
     <string name="contact_deleted">Contacto eliminado correctamente.</string>
-    <string name="operation_error">No se ha podido completar la operación.</string>
-    <string name="sms_permission_title">Permiso para recibir SMS</string>
-    <string name="sms_permission_message">ft_hangouts necesita permiso para recibir SMS y guardarlos en el historial de conversaciones.</string>
+    <string name="operation_error">No se pudo completar la operación.</string>
+    <string name="sms_permission_title">Permiso de SMS</string>
+    <string name="sms_permission_message">ft_hangouts necesita permiso para recibir mensajes SMS y guardarlos en tu historial de conversación.</string>
     <string name="sms_permission_continue">Continuar</string>
     <string name="sms_permission_granted">Recepción de SMS activada.</string>
 
@@ -35,16 +35,18 @@
     <string name="conversation_title">Conversación con %1$s</string>
     <string name="message_hint">Escribe un mensaje</string>
     <string name="send_message">Enviar</string>
-    <string name="no_messages">Todavía no hay mensajes.</string>
+    <string name="no_messages">Aún no hay mensajes.</string>
     <string name="message_empty">Escribe un mensaje antes de enviarlo.</string>
     <string name="sms_send_permission_title">Permiso para enviar SMS</string>
-    <string name="sms_send_permission_message">Necesitamos permiso para enviar SMS desde la aplicación.</string>
-    <string name="sms_permission_denied">No se ha concedido permiso para enviar SMS.</string>
-    <string name="sms_send_error">No se ha podido iniciar el envío del SMS.</string>
-    <string name="sms_too_long">El mensaje supera el límite de un SMS. Divide el texto y vuelve a intentarlo.</string>
+    <string name="sms_send_permission_message">La app necesita permiso para enviar mensajes SMS.</string>
+    <string name="sms_permission_denied">Permiso para enviar SMS no concedido.</string>
+    <string name="sms_send_error">No se pudo enviar el SMS.</string>
+    <string name="sms_too_long">El mensaje supera el límite de un SMS. Divide el texto e inténtalo de nuevo.</string>
     <string name="sms_status_pending">Pendiente</string>
     <string name="sms_status_sent">Enviado</string>
     <string name="sms_status_failed">Error de envío</string>
     <string name="sms_received_label">Recibido</string>
     <string name="last_background_message">La última vez que saliste de ft_hangouts fue el %1$s.</string>
+    <string name="select_language">Idioma</string>
+    <string name="back_button">← Volver</string>
 </resources>

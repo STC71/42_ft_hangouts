@@ -2,6 +2,7 @@ package com.ft_hangouts
 
 import android.Manifest
 import android.app.Activity
+import android.content.Context
 import android.content.pm.PackageManager
 import android.app.AlertDialog
 import android.os.Bundle
@@ -10,6 +11,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -29,6 +31,10 @@ class MainActivity : Activity() {
     private val white = 0xFFFFFFFF.toInt()
     private val gray = 0xFF667085.toInt()
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LocaleHelper.applyLocale(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         repository = ContactRepository(this)
@@ -46,7 +52,6 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
-
     private fun requestSmsPermission() {
         if (checkSelfPermission(Manifest.permission.RECEIVE_SMS) ==
             PackageManager.PERMISSION_GRANTED
@@ -61,8 +66,7 @@ class MainActivity : Activity() {
             AlertDialog.Builder(this)
                 .setTitle(R.string.sms_permission_title)
                 .setMessage(R.string.sms_permission_message)
-                .setPositiveButton(R.string.sms_permission_continue) {
-                    _, _ ->
+                .setPositiveButton(R.string.sms_permission_continue) { _, _ ->
                     requestPermissions(
                         arrayOf(Manifest.permission.RECEIVE_SMS),
                         SMS_PERMISSION_REQUEST
@@ -112,14 +116,16 @@ class MainActivity : Activity() {
             setTextColor(white)
             setTypeface(null, android.graphics.Typeface.BOLD)
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(20), dp(20), dp(20), dp(20))
+            setPadding(dp(20), dp(16), dp(20), dp(16))
             setBackgroundColor(blue)
         }
+
+        val languageBar = createLanguageBar()
 
         contactCount = TextView(this).apply {
             textSize = 16f
             setTextColor(blue)
-            setPadding(dp(20), dp(20), dp(20), dp(12))
+            setPadding(dp(20), dp(12), dp(20), dp(8))
         }
 
         emptyMessage = TextView(this).apply {
@@ -145,6 +151,7 @@ class MainActivity : Activity() {
         }
 
         root.addView(header)
+        root.addView(languageBar)
         root.addView(contactCount)
         root.addView(
             emptyMessage,
@@ -173,6 +180,62 @@ class MainActivity : Activity() {
         )
 
         setContentView(root)
+    }
+
+    private fun createLanguageBar(): View {
+        val currentLang = LocaleHelper.getLanguage(this)
+
+        val languages = listOf(
+            "es" to "🇪🇸 ES",
+            "en" to "🇬🇧 EN",
+            "pt" to "🇵🇹 PT",
+            "fr" to "🇫🇷 FR",
+            "de" to "🇩🇪 DE",
+            "it" to "🇮🇹 IT",
+            "uk" to "🇺🇦 UK",
+            "ko" to "🇰🇷 KO",
+            "ja" to "🇯🇵 JA",
+            "ar" to "🇸🇦 AR"
+        )
+
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            setBackgroundColor(0xFFE2E8F0.toInt())
+        }
+
+        for ((code, label) in languages) {
+            val isSelected = code == currentLang
+            val btn = Button(this).apply {
+                text = label
+                textSize = 12f
+                setPadding(dp(8), dp(4), dp(8), dp(4))
+                setBackgroundColor(
+                    if (isSelected) 0xFF24364B.toInt() else 0xFFFFFFFF.toInt()
+                )
+                setTextColor(
+                    if (isSelected) 0xFFFFFFFF.toInt() else 0xFF24364B.toInt()
+                )
+                setOnClickListener {
+                    if (code != currentLang) {
+                        LocaleHelper.setLanguage(this@MainActivity, code)
+                        recreate()
+                    }
+                }
+            }
+            val params = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                setMargins(dp(4), 0, dp(4), 0)
+            }
+            row.addView(btn, params)
+        }
+
+        return HorizontalScrollView(this).apply {
+            isFillViewport = true
+            addView(row)
+        }
     }
 
     private fun refreshContacts() {
@@ -234,8 +297,10 @@ class MainActivity : Activity() {
                     ConversationActivity::class.java
                 ).apply {
                     putExtra(ConversationActivity.EXTRA_CONTACT_ID, contact.id)
-                    putExtra(ConversationActivity.EXTRA_CONTACT_NAME,
-                        "${contact.firstName} ${contact.lastName}".trim())
+                    putExtra(
+                        ConversationActivity.EXTRA_CONTACT_NAME,
+                        "${contact.firstName} ${contact.lastName}".trim()
+                    )
                     putExtra(ConversationActivity.EXTRA_CONTACT_PHONE, contact.phone)
                 }
                 startActivity(intent)
