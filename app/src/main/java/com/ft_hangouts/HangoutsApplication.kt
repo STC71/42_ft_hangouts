@@ -62,9 +62,15 @@ class HangoutsApplication : Application(), Application.ActivityLifecycleCallback
 
         val formattedDate = formatter.format(Date(timestamp))
 
+        val localizedContext = LocaleHelper.applyLocale(this)
+        val message = localizedContext.getString(
+            R.string.last_background_message,
+            formattedDate
+        )
+
         Toast.makeText(
             applicationContext,
-            getString(R.string.last_background_message, formattedDate),
+            message,
             Toast.LENGTH_LONG
         ).show()
 

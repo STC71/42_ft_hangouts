@@ -1,10 +1,10 @@
 # 📱 ft_hangouts — Aplicación Nativa de Contactos y Mensajería SMS
 
 [![Android SDK](https://img.shields.io/badge/Android%20SDK-API%2036%20%7C%20Min%2023-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.3.20-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![SQLite](https://img.shields.io/badge/SQLite-Database%20Engine-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org)
-[![Languages](https://img.shields.io/badge/Languages-10%20Languages%20%2B%20RTL-FF6F00?style=for-the-badge&logo=googletranslate&logoColor=white)](https://developer.android.com)
-[![Gradle](https://img.shields.io/badge/Gradle-8.11.1-02303A?style=for-the-badge&logo=gradle&logoColor=white)](https://gradle.org)
+[![Languages](https://img.shields.io/badge/Default%20Lang-Español%20(es)%20%2B%2010%20Langs-FF6F00?style=for-the-badge&logo=googletranslate&logoColor=white)](https://developer.android.com)
+[![Gradle](https://img.shields.io/badge/Gradle-8.13-02303A?style=for-the-badge&logo=gradle&logoColor=white)](https://gradle.org)
 [![42 Network](https://img.shields.io/badge/42%20Network-42%20Málaga-000000?style=for-the-badge&logo=42&logoColor=white)](https://42malaga.com)
 
 ```text
@@ -23,7 +23,7 @@
 - [2. ✨ Funcionalidades Principales](#2--funcionalidades-principales)
 - [3. 🏗️ Arquitectura y Patrones de Diseño](#3--arquitectura-y-patrones-de-diseño)
 - [4. 📂 Navegación por la Documentación y Estructura](#4--navegación-por-la-documentación-y-estructura)
-- [5. 🌐 Motor Multilingüe (10 Idiomas)](#5--motor-multilingüe-10-idiomas)
+- [5. 🌐 Motor Multilingüe (Español Predeterminado + 10 Idiomas)](#5--motor-multilingüe-español-predeterminado--10-idiomas)
 - [6. 🗄️ Resumen de Base de Datos SQLite](#6--resumen-de-base-de-datos-sqlite)
 - [7. ⏱️ Gestión del Ciclo de Vida de la Aplicación](#7--gestión-del-ciclo-de-vida-de-la-aplicación)
 - [8. 🚀 Compilación y Ejecución Rápida](#8--compilación-y-ejecución-rápida)
@@ -35,7 +35,7 @@
 
 **ft_hangouts** es una aplicación nativa de Android desarrollada dentro del plan de estudios principal de la red **42 Network** (42 Málaga). Su propósito es implementar un cliente completo de mensajería SMS y gestión de contactos utilizando tecnologías nativas de Android sin librerías externas de terceros.
 
-El proyecto destaca por su **interfaz de usuario 100% programática en Kotlin**, prescindiendo de archivos XML de layout, navegación con botones de retorno, icono adaptativo transparente y **soporte dinámico en tiempo de ejecución para 10 idiomas** con soporte para caracteres no latinos y direccionalidad RTL.
+El proyecto destaca por su **interfaz de usuario 100% programática en Kotlin**, prescindiendo de archivos XML de layout, navegación con botones de retorno, icono adaptativo transparente configurado en el manifiesto (`@mipmap/ic_launcher`) y **soporte dinámico en tiempo de ejecución para 10 idiomas**, con **Español (`es`) como idioma predeterminado oficial**.
 
 [⬆️ Volver arriba](#-ft_hangouts--aplicación-nativa-de-contactos-y-mensajería-sms)
 
@@ -46,11 +46,11 @@ El proyecto destaca por su **interfaz de usuario 100% programática en Kotlin**,
 | Funcionalidad | Descripción | Componentes Involucrados |
 | :--- | :--- | :--- |
 | **👤 Gestión de Contactos (CRUD)** | Crear, consultar, editar y eliminar contactos con nombre, apellidos, teléfono, email, dirección y notas. | `MainActivity`, `ContactRepository`, `DatabaseHelper` |
-| **💬 Mensajería SMS Bidireccional** | Enviar y recibir mensajes SMS en tiempo real vinculados automáticamente a los contactos. | `ConversationActivity`, `SmsReceiver`, `SmsSentReceiver`, `MessageRepository` |
-| **🌐 Selector de 10 Idiomas** | Cambio dinámico entre Español, Inglés, Portugués, Francés, Alemán, Italiano, Ucraniano, Coreano, Japonés y Árabe. | `LocaleHelper`, selector de banderas en `MainActivity` |
+| **💬 Mensajería SMS Bidireccional** | Enviar y recibir mensajes SMS en tiempo real vinculados automáticamente a los contactos (Pruebas exclusivamente en emulador). | `ConversationActivity`, `SmsReceiver`, `SmsSentReceiver`, `MessageRepository` |
+| **🌐 Selector de 10 Idiomas** | Idioma predeterminado **Español (`es`)**, intercambiable en vivo con Inglés, Portugués, Francés, Alemán, Italiano, Ucraniano, Coreano, Japonés y Árabe. | `LocaleHelper`, selector de banderas en `MainActivity` |
 | **🔄 Botón "Volver Atrás"** | Navegación intuitiva en cabeceras UI mediante botón con icono `←`. | `ConversationActivity`, `MainActivity` |
-| **⏱️ Monitor de Salida a Segundo Plano** | Muestra un mensaje `Toast` con la fecha/hora exacta en la que se dejó la aplicación al regresar. | `HangoutsApplication`, `ActivityLifecycleCallbacks` |
-| **📱 Icono de Aplicación Personalizado** | Generado a partir de `imgs/icono.gif` transparente para todas las densidades mipmap. | `res/mipmap-*/ic_launcher.png` |
+| **⏱️ Monitor de Salida a Segundo Plano** | Muestra un mensaje `Toast` en el idioma activo con la fecha/hora exacta en la que se dejó la aplicación al regresar. | `HangoutsApplication`, `ActivityLifecycleCallbacks` |
+| **📱 Icono de Aplicación Vinculado** | Generado a partir de `imgs/icono.gif` transparente y conectado explícitamente en `AndroidManifest.xml`. | `AndroidManifest.xml`, `res/mipmap-*/ic_launcher.png` |
 
 [⬆️ Volver arriba](#-ft_hangouts--aplicación-nativa-de-contactos-y-mensajería-sms)
 
@@ -63,7 +63,7 @@ graph TD
     subgraph Capa de Presentación / UI
         MA[MainActivity - Lista de Contactos & Selector Idiomas]
         CA[ConversationActivity - Chat SMS & Botón Volver]
-        HA[HangoutsApplication - Lifecycle Tracker]
+        HA[HangoutsApplication - Lifecycle Tracker & Toast Localizado]
     end
 
     subgraph Capa de Receptores de Sistema
@@ -72,7 +72,7 @@ graph TD
     end
 
     subgraph Capa de Dominio & Idiomas
-        LOC[LocaleHelper - Controlador 10 Idiomas]
+        LOC[LocaleHelper - Controlador 10 Idiomas / Default es]
         CModel[Modelo Contact]
         MModel[Modelo Message]
     end
@@ -86,6 +86,7 @@ graph TD
 
     MA --> LOC
     CA --> LOC
+    HA --> LOC
     MA --> CR
     CA --> MR
     SR --> CR
@@ -107,10 +108,10 @@ graph TD
 ## 4. 📂 Navegación por la Documentación y Estructura
 
 ### 📚 Documentación Principal de la Raíz:
-- 📖 [**HOW_TO_RUN.md**](./HOW_TO_RUN.md) — Guía detallada paso a paso para ejecutar el proyecto desde Android Studio, mediante terminal (CLI) con emulador y para desplegarlo en un móvil físico.
-- 💡 [**Kotlin.md**](./Kotlin.md) — Guía técnica completa sobre los patrones y características de Kotlin utilizados (Null Safety, Data Classes, Scope Functions, Concurrencia, UI Programática).
+- 📖 [**HOW_TO_RUN.md**](./HOW_TO_RUN.md) — Guía detallada para ejecutar el proyecto desde Android Studio, mediante terminal (CLI) con emuladores y acceso a SQLite con `run-as`.
+- 💡 [**Kotlin.md**](./Kotlin.md) — Guía técnica completa sobre las características de Kotlin 2.3.20 utilizadas.
 - 🗄️ [**SQLite.md**](./SQLite.md) — Manual amigable sobre SQLite en Android, explicado con analogías cotidianas, esquemas SQL, transacciones y repositorios.
-- 🤖 [**AndroidFramework.md**](./AndroidFramework.md) — Arquitectura del sistema Android, soporte multilingüe (10 idiomas, caracteres no latinos, RTL), icono de aplicación y navegación.
+- 🤖 [**AndroidFramework.md**](./AndroidFramework.md) — Arquitectura del sistema Android, soporte multilingüe (Español predeterminado + 10 idiomas), icono adaptativo vinculado e interfaz programática.
 
 ### 📁 Documentación de Subcarpetas y Módulos:
 - 📦 [**app/README.md**](./app/README.md) — Documentación del módulo principal Android y Gradle.
@@ -126,10 +127,11 @@ graph TD
 
 ---
 
-## 5. 🌐 Motor Multilingüe (10 Idiomas)
+## 5. 🌐 Motor Multilingüe (Español Predeterminado + 10 Idiomas)
 
-Soporta 10 idiomas intercambiables mediante la barra superior en `MainActivity`:
-- 🇪🇸 **Español** (`es`) | 🇬🇧 **English** (`en`) | 🇵🇹 **Português** (`pt`) | 🇫🇷 **Français** (`fr`) | 🇩🇪 **Deutsch** (`de`)
+El idioma predeterminado de la aplicación es el **Español (`es`)**.
+Es intercambiable dinámicamente mediante la barra superior en `MainActivity`:
+- 🇪🇸 **Español (Predeterminado)** (`es`) | 🇬🇧 **English** (`en`) | 🇵🇹 **Português** (`pt`) | 🇫🇷 **Français** (`fr`) | 🇩🇪 **Deutsch** (`de`)
 - 🇮🇹 **Italiano** (`it`) | 🇺🇦 **Українська** (`uk`) | 🇰🇷 **한국어** (`ko`) | 🇯🇵 **日本語** (`ja`) | 🇸🇦 **العربية** (`ar`)
 
 Para más detalles sobre el tratamiento de alfabetos no latinos y la direccionalidad RTL, consulta [AndroidFramework.md](./AndroidFramework.md).
@@ -202,14 +204,14 @@ override fun onActivityStopped(activity: Activity) {
 # 1. Compilar la aplicación en modo Debug
 ./gradlew assembleDebug
 
-# 2. Instalar en un emulador o dispositivo conectado
+# 2. Instalar en un emulador conectado
 ./gradlew installDebug
 
 # 3. Iniciar la actividad principal vía ADB
 adb shell am start -n com.ft_hangouts/.MainActivity
 ```
 
-Para obtener la guía paso a paso sobre cómo ejecutar desde **Android Studio GUI**, **Emulación con comandos de Terminal** o **Pasar el proyecto a un móvil físico**, consulta [HOW_TO_RUN.md](./HOW_TO_RUN.md).
+Para obtener la guía paso a paso sobre cómo ejecutar desde **Android Studio GUI** o **Emulación con comandos de Terminal**, consulta [HOW_TO_RUN.md](./HOW_TO_RUN.md).
 
 [⬆️ Volver arriba](#-ft_hangouts--aplicación-nativa-de-contactos-y-mensajería-sms)
 

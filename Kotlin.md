@@ -1,10 +1,10 @@
 # 💡 KOTLIN ARCHITECTURE & TECHNICAL DEEP-DIVE — ft_hangouts
 
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.3.20-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![JVM](https://img.shields.io/badge/JVM%20Target-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://www.oracle.com/java/)
 [![Architecture](https://img.shields.io/badge/Architecture-Clean%20%2B%20Repository-00599C?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com/topic/architecture)
 
-Este documento ofrece un análisis técnico profundo de las **características del lenguaje Kotlin**, los patrones de diseño, las abstracciones de Android y las decisiones arquitectónicas implementadas en **`ft_hangouts`**.
+Este documento ofrece un análisis técnico profundo de las **características del lenguaje Kotlin (versión 2.3.20)**, los patrones de diseño, las abstracciones de Android y las decisiones arquitectónicas implementadas en **`ft_hangouts`**.
 
 ---
 
@@ -59,10 +59,6 @@ val sender = firstPart.originatingAddress ?: return
 val body = smsParts.joinToString("") { it.messageBody.orEmpty() }
 ```
 
-- `firstOrNull()` retorna el primer elemento o `null` sin lanzar excepción.
-- `?: return` (operador Elvis) realiza un retorno temprano seguro.
-- `orEmpty()` convierte `String?` a un `String` no nulo garantizado (`""` en caso de nulo).
-
 [⬆️ Volver arriba](#-kotlin-architecture--technical-deep-dive--ft_hangouts)
 
 ---
@@ -85,19 +81,12 @@ data class Contact(
 )
 ```
 
-- Propiedades declaradas con `val` (referencias de solo lectura inmutables).
-- La función `copy()` permite crear variaciones inmutables:
-  ```kotlin
-  val contactConId = newContact.copy(id = generatedId)
-  ```
-
 [⬆️ Volver arriba](#-kotlin-architecture--technical-deep-dive--ft_hangouts)
 
 ---
 
 ### 2.3 Funciones de Alcance / Scope Functions (`apply`, `use`, `run`)
 
-#### Configuración de Objetos con `apply`:
 ```kotlin
 val header = TextView(this).apply {
     text = getString(R.string.app_name)
@@ -115,8 +104,6 @@ val header = TextView(this).apply {
 ---
 
 ### 2.4 Inicialización Perezosa (`by lazy`)
-
-Retarda la instanciación de un recurso hasta su primer uso real:
 
 ```kotlin
 private val preferences by lazy {
@@ -137,15 +124,11 @@ enum class MessageDirection {
 }
 ```
 
-Garantiza la seguridad de tipos eliminando el uso de strings arbitrarias en la lógica del negocio.
-
 [⬆️ Volver arriba](#-kotlin-architecture--technical-deep-dive--ft_hangouts)
 
 ---
 
 ### 2.6 Objetos Singleton y Contratos (`DatabaseContract`)
-
-El uso de `object` crea un Singleton seguro frente a hilos sin requerir sincronización manual:
 
 ```kotlin
 object DatabaseContract {
@@ -217,8 +200,6 @@ private fun dp(value: Int): Int {
 ## 4. 🗄️ Capa de Acceso a Datos y Repositorios
 
 ### 4.1 Gestión de Cursors y Recursos con `.use`
-
-El operador `.use` implementa el patrón *Try-with-resources*, garantizando que los cursores de base de datos se cierren automáticamente:
 
 ```kotlin
 fun getAll(): List<Contact> {
@@ -321,5 +302,6 @@ private fun normalizePhone(phone: String): String {
 - 📖 [**README.md**](./README.md) — Visión general y resumen ejecutivo.
 - 🚀 [**HOW_TO_RUN.md**](./HOW_TO_RUN.md) — Guía completa de instalación y ejecución.
 - 🗄️ [**SQLite.md**](./SQLite.md) — Explicación intuitiva de la base de datos con analogías de la vida real.
+- 🤖 [**AndroidFramework.md**](./AndroidFramework.md) — Arquitectura Android, 10 idiomas (Español predeterminado) e icono adaptativo.
 
 [⬆️ Volver arriba](#-kotlin-architecture--technical-deep-dive--ft_hangouts)
