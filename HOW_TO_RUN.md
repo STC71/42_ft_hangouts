@@ -211,6 +211,6 @@ sqlite> .exit
 - 📖 [**README.md**](./README.md) — Visión general del proyecto, características y arquitectura.
 - 💡 [**Kotlin.md**](./Kotlin.md) — Guía detallada sobre la sintaxis de Kotlin 2.3.20.
 - 🗄️ [**SQLite.md**](./SQLite.md) — Manual accesible sobre la base de datos relacional.
-- 🤖 [**AndroidFramework.md**](./AndroidFramework.md) — Arquitectura Android, 10 idiomas (Español predeterminado) e icono adaptativo.
+- 🤖 [**AndroidFramework.md**](./AndroidFramework.md) — Arquitectura Android, 10 idiomas (Español predeterminado) e icono PNG personalizado del logotipo de 42.
 
 [⬆️ Volver arriba](#-guía-completa-de-ejecución--ft_hangouts)

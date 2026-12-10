@@ -2,19 +2,19 @@
 
 [![Android SDK](https://img.shields.io/badge/Android%20SDK-API%2036%20%7C%20Min%2023-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com)
 [![Telephony API](https://img.shields.io/badge/Android-SmsManager%20%26%20Receivers-00599C?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com/reference/android/telephony/SmsManager)
-[![i18n Support](https://img.shields.io/badge/i18n-10%20Languages%20%2B%20RTL-FF6F00?style=for-the-badge&logo=googletranslate&logoColor=white)](https://developer.android.com/guide/topics/resources/multilingual-support)
+[![i18n Support](https://img.shields.io/badge/i18n-10%20Idiomas%20%C2%B7%20Espa%C3%B1ol%20predeterminado-FF6F00?style=for-the-badge&logo=googletranslate&logoColor=white)](https://developer.android.com/guide/topics/resources/multilingual-support)
 
-Este documento detalla la arquitectura del **Framework de Android**, los servicios del sistema, el motor de internacionalización multilingüe (10 idiomas con soporte para caracteres no latinos y RTL) y las abstracciones del sistema operativo utilizadas en **`ft_hangouts`**.
+Este documento detalla la arquitectura del **Framework de Android**, los servicios del sistema, el motor de internacionalización multilingüe (10 idiomas con **Español predeterminado** y soporte para caracteres no latinos y RTL) y las abstracciones del sistema operativo utilizadas en **`ft_hangouts`**.
 
 ---
 
 ## 📑 Tabla de Contenidos
 - [1. 🎯 Visión General del Framework de Android](#1--visión-general-del-framework-de-android)
 - [2. 🌐 Motor de Internacionalización Multilingüe (10 Idiomas)](#2--motor-de-internacionalización-multilingüe-10-idiomas)
-  - [2.1 Idiomas Soportados y Banderas](#21-idiomas-soportados-y-banderas)
+  - [2.1 Idiomas Soportados y Configuración Predeterminada](#21-idiomas-soportados-y-configuración-predeterminada)
   - [2.2 Tratamiento de Caracteres No Latinos y Direccionalidad RTL](#22-tratamiento-de-caracteres-no-latinos-y-direccionalidad-rtl)
   - [2.3 Cambio Dinámico de Idioma en Tiempo de Ejecución (`LocaleHelper.kt`)](#23-cambio-dinámico-de-idioma-en-tiempo-de-ejecución-localehelperkt)
-- [3. 📱 Sistema de Icono de Aplicación (Mipmap & Assets)](#3--sistema-de-icono-de-aplicación-mipmap--assets)
+- [3. 📱 Sistema de Icono de Aplicación (Logotipo 42 & Mipmap)](#3--sistema-de-icono-de-aplicación-logotipo-42--mipmap)
 - [4. 🔄 Navegación y Botones "Volver Atrás" en UI](#4--navegación-y-botones-volver-atrás-en-ui)
 - [5. 📲 Subsistema de Telefonía y Mensajería SMS](#5--subsistema-de-telefonía-y-mensajería-sms)
 - [6. ⏱️ Monitoreo de Ciclo de Vida y Notificaciones Toast](#6--monitoreo-de-ciclo-de-vida-y-notificaciones-toast)
@@ -36,7 +36,7 @@ graph TD
 
     subgraph Aplicación ft_hangouts
         APP[HangoutsApplication - Lifecycle Tracker]
-        LOC[LocaleHelper - i18n Controller]
+        LOC[LocaleHelper - Controlador 10 Idiomas / Default es]
         MA[MainActivity - Lista & Selector Idiomas]
         CA[ConversationActivity - Chat & Botón Volver]
         REC[SmsReceiver - Interceptor Asíncrono]
@@ -57,14 +57,18 @@ graph TD
 
 ## 2. 🌐 Motor de Internacionalización Multilingüe (10 Idiomas)
 
-### 2.1 Idiomas Soportados y Banderas
+### 2.1 Idiomas Soportados y Configuración Predeterminada
 
-`ft_hangouts` incluye soporte nativo completo para **10 idiomas**, seleccionables mediante una barra de banderas e identificadores en la pantalla principal:
+`ft_hangouts` incluye soporte nativo completo para **10 idiomas**. 
 
-| Banderas | Código | Idioma | Alfabeto / Escritura | Carpeta de Recursos |
+> 📌 **Aclaración sobre el Idioma Predeterminado**:
+> - **`Español (es)`** es el **idioma predeterminado oficial de la aplicación** seleccionado por `LocaleHelper.kt` al iniciar la app sin preferencias guardadas.
+> - La carpeta `res/values/strings.xml` actúa como el recurso base de respaldo (*fallback*) exigido por el sistema Android.
+
+| Banderas | Código | Idioma | Rol / Alfabeto | Carpeta de Recursos |
 | :---: | :---: | :--- | :--- | :--- |
-| 🇪🇸 | `es` | Español | Latino | `res/values-es/strings.xml` |
-| 🇬🇧 | `en` | English (Predeterminado) | Latino | `res/values/strings.xml` |
+| 🇪🇸 | `es` | **Español** | **Predeterminado de la App** (Latino) | `res/values-es/strings.xml` |
+| 🇬🇧 | `en` | English | Base Fallback Android (Latino) | `res/values/strings.xml` |
 | 🇵🇹 | `pt` | Português | Latino | `res/values-pt/strings.xml` |
 | 🇫🇷 | `fr` | Français | Latino | `res/values-fr/strings.xml` |
 | 🇩🇪 | `de` | Deutsch | Latino | `res/values-de/strings.xml` |
@@ -89,7 +93,7 @@ graph TD
 
 ```kotlin
 fun applyLocale(context: Context): Context {
-    val languageCode = getLanguage(context)
+    val languageCode = getLanguage(context) // Por defecto "es"
     val locale = Locale(languageCode)
     Locale.setDefault(locale)
 
@@ -108,23 +112,17 @@ fun applyLocale(context: Context): Context {
 }
 ```
 
-Al tocar cualquiera de los botones de bandera en `MainActivity`, el código invoca:
-```kotlin
-LocaleHelper.setLanguage(this, code)
-recreate() // Reinicia la actividad actual aplicando la nueva configuración
-```
-
 [⬆️ Volver arriba](#-android-framework--system-architecture--ft_hangouts)
 
 ---
 
-## 3. 📱 Sistema de Icono de Aplicación (Mipmap & Assets)
+## 3. 📱 Sistema de Icono de Aplicación (Logotipo 42 & Mipmap)
 
-El icono oficial del lanzador de la aplicación se ha generado a partir del asset transparente `imgs/icono.gif`.
+Tal como exigen el *subject* de 42 (páginas 4 y 6) y la hoja de evaluación oficial (página 3), el icono del lanzador representa el **logotipo oficial de 42**, generado a partir de la imagen en alta resolución `imgs/app-icon-for-android.jpg`.
 
-Para garantizar la nitidez en todas las densidades de pantalla de dispositivos Android, el icono se procesa en los cubos de densidad `mipmap-*`:
+Para garantizar la máxima nitidez en todas las densidades de pantalla, el icono se procesa en los cubos de densidad PNG `mipmap-*`:
 
-| Cubo Mipmap | Densidad (DPI) | Dimensión | Archivos Generados |
+| Cubo Mipmap | Densidad (DPI) | Dimensión | Archivos PNG Generados |
 | :--- | :--- | :--- | :--- |
 | `mipmap-mdpi` | ~160 dpi | 48x48 px | `ic_launcher.png`, `ic_launcher_round.png` |
 | `mipmap-hdpi` | ~240 dpi | 72x72 px | `ic_launcher.png`, `ic_launcher_round.png` |
@@ -158,16 +156,14 @@ val backButton = Button(this).apply {
 }
 ```
 
-Al presionar el botón de retorno, se invoca `finish()`, regresando de inmediato a la pantalla principal de contactos.
-
 [⬆️ Volver arriba](#-android-framework--system-architecture--ft_hangouts)
 
 ---
 
 ## 5. 📲 Subsistema de Telefonía y Mensajería SMS
 
-- **`SmsManager.getDefault()`**: Envía mensajes de texto en formato PDU estándar de telefonía móvel.
-- **`PendingIntent.getBroadcast(...)`**: Vincula un intent en espera enviado a `SmsSentReceiver` para confirmar si la antena de telefonía transmitió el SMS correctamente (`RESULT_OK`).
+- **`SmsManager.getDefault()`**: Envía mensajes de texto en formato PDU estándar de telefonía móvil.
+- **`PendingIntent.getBroadcast(...)`**: Vincula un intent en espera enviado a `SmsSentReceiver` para confirmar si la antena transmitió el SMS correctamente (`RESULT_OK`).
 
 [⬆️ Volver arriba](#-android-framework--system-architecture--ft_hangouts)
 
@@ -175,7 +171,7 @@ Al presionar el botón de retorno, se invoca `finish()`, regresando de inmediato
 
 ## 6. ⏱️ Monitoreo de Ciclo de Vida y Notificaciones Toast
 
-`HangoutsApplication` intercepta `onActivityStarted` y `onActivityStopped`. Mide el tiempo de inactividad utilizando `SharedPreferences` e imprime un aviso flotante (`Toast`) al reanudar la aplicación.
+`HangoutsApplication` intercepta `onActivityStarted` y `onActivityStopped`. Mide el tiempo de inactividad utilizando `SharedPreferences` e imprime un aviso flotante (`Toast`) localizado en el idioma activo al reanudar la aplicación.
 
 [⬆️ Volver arriba](#-android-framework--system-architecture--ft_hangouts)
 
@@ -185,7 +181,7 @@ Al presionar el botón de retorno, se invoca `finish()`, regresando de inmediato
 
 - 📖 [**README.md**](./README.md) — Visión general y arquitectura global.
 - 🚀 [**HOW_TO_RUN.md**](./HOW_TO_RUN.md) — Instrucciones paso a paso para ejecutar e instalar.
-- 💡 [**Kotlin.md**](./Kotlin.md) — Guía profunda de sintaxis y patrones en Kotlin.
+- 💡 [**Kotlin.md**](./Kotlin.md) — Guía profunda de sintaxis y patrones en Kotlin 2.3.20.
 - 🗄️ [**SQLite.md**](./SQLite.md) — Manual accesible de la base de datos de la aplicación.
 
 [⬆️ Volver arriba](#-android-framework--system-architecture--ft_hangouts)
