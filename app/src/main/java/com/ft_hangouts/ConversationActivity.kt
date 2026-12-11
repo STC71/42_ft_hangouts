@@ -4,6 +4,9 @@ import android.Manifest
 import android.app.Activity
 import android.app.PendingIntent
 import android.content.Context
+import android.util.Log
+import android.content.IntentFilter
+import android.content.BroadcastReceiver
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Typeface
@@ -35,6 +38,28 @@ class ConversationActivity : Activity() {
     private var contactName = ""
     private var contactPhone = ""
 
+    private var smsStatusReceiverRegistered = false
+
+    private val smsStatusReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action != SmsSentReceiver.ACTION_SMS_STATUS_UPDATED) {
+                return
+            }
+
+            val messageId = intent.getLongExtra("message_id", -1)
+            val status = intent.getStringExtra("message_status").orEmpty()
+
+            Log.d(
+                "ConversationActivity",
+                "Refreshing conversation: messageId=$messageId, status=$status"
+            )
+
+            if (::messagesLayout.isInitialized) {
+                refreshMessages()
+            }
+        }
+    }
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LocaleHelper.applyLocale(newBase))
     }
@@ -59,6 +84,47 @@ class ConversationActivity : Activity() {
         if (::messagesLayout.isInitialized) {
             refreshMessages()
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+
+        if (!smsStatusReceiverRegistered) {
+            val filter = IntentFilter(
+                SmsSentReceiver.ACTION_SMS_STATUS_UPDATED
+            )
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(
+                    smsStatusReceiver,
+                    filter,
+                    Context.RECEIVER_NOT_EXPORTED
+                )
+            } else {
+                registerReceiver(smsStatusReceiver, filter)
+            }
+
+            smsStatusReceiverRegistered = true
+
+            Log.d(
+                "ConversationActivity",
+                "SMS status receiver registered"
+            )
+        }
+    }
+
+    override fun onStop() {
+        if (smsStatusReceiverRegistered) {
+            unregisterReceiver(smsStatusReceiver)
+            smsStatusReceiverRegistered = false
+
+            Log.d(
+                "ConversationActivity",
+                "SMS status receiver unregistered"
+            )
+        }
+
+        super.onStop()
     }
 
     private fun createConversationScreen() {

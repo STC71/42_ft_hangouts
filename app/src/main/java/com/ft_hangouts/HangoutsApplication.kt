@@ -24,6 +24,7 @@ class HangoutsApplication : Application(), Application.ActivityLifecycleCallback
     override fun onCreate() {
         super.onCreate()
         registerActivityLifecycleCallbacks(this)
+        SoundManager.init(this)
     }
 
     override fun onActivityStarted(activity: Activity) {
