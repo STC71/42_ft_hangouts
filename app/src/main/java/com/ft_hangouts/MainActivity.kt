@@ -5,13 +5,17 @@ import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
 import android.app.AlertDialog
+import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
+import android.view.WindowInsets
 import android.widget.Button
 import android.widget.EditText
 import android.widget.HorizontalScrollView
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -25,6 +29,7 @@ class MainActivity : Activity() {
     private lateinit var contactList: LinearLayout
     private lateinit var contactCount: TextView
     private lateinit var emptyMessage: TextView
+    private lateinit var contactsScrollView: ScrollView
 
     private val blue = 0xFF24364B.toInt()
     private val screenBackground = 0xFFF4F6F8.toInt()
@@ -38,6 +43,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         repository = ContactRepository(this)
+        SoundManager.init(this)
         createScreen()
         requestSmsPermission()
     }
@@ -67,12 +73,15 @@ class MainActivity : Activity() {
                 .setTitle(R.string.sms_permission_title)
                 .setMessage(R.string.sms_permission_message)
                 .setPositiveButton(R.string.sms_permission_continue) { _, _ ->
+                    SoundManager.playClick(this)
                     requestPermissions(
                         arrayOf(Manifest.permission.RECEIVE_SMS),
                         SMS_PERMISSION_REQUEST
                     )
                 }
-                .setNegativeButton(R.string.cancel, null)
+                .setNegativeButton(R.string.cancel) { _, _ ->
+                    SoundManager.playClick(this)
+                }
                 .show()
         } else {
             requestPermissions(
@@ -110,14 +119,39 @@ class MainActivity : Activity() {
             setBackgroundColor(screenBackground)
         }
 
-        val header = TextView(this).apply {
+        val headerContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+            setBackgroundColor(blue)
+        }
+
+        val appIcon = ImageView(this).apply {
+            setImageResource(R.mipmap.ic_launcher)
+            layoutParams = LinearLayout.LayoutParams(dp(36), dp(36)).apply {
+                setMargins(0, 0, dp(12), 0)
+            }
+        }
+
+        val headerText = TextView(this).apply {
             text = getString(R.string.app_name)
-            textSize = 24f
+            textSize = 22f
             setTextColor(white)
             setTypeface(null, android.graphics.Typeface.BOLD)
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(20), dp(16), dp(20), dp(16))
-            setBackgroundColor(blue)
+        }
+
+        headerContainer.addView(appIcon)
+        headerContainer.addView(headerText)
+
+        headerContainer.setOnApplyWindowInsetsListener { view, insets ->
+            val statusBarHeight = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                insets.getInsets(WindowInsets.Type.statusBars()).top
+            } else {
+                @Suppress("DEPRECATION")
+                insets.systemWindowInsetTop
+            }
+            view.setPadding(dp(16), statusBarHeight + dp(12), dp(16), dp(12))
+            insets
         }
 
         val languageBar = createLanguageBar()
@@ -141,16 +175,19 @@ class MainActivity : Activity() {
             setPadding(dp(16), dp(8), dp(16), dp(16))
         }
 
-        val scroll = ScrollView(this).apply {
+        contactsScrollView = ScrollView(this).apply {
             addView(contactList)
         }
 
         val addButton = Button(this).apply {
             text = getString(R.string.add_contact)
-            setOnClickListener { showContactForm() }
+            setOnClickListener {
+                SoundManager.playClick(this@MainActivity)
+                showContactForm()
+            }
         }
 
-        root.addView(header)
+        root.addView(headerContainer)
         root.addView(languageBar)
         root.addView(contactCount)
         root.addView(
@@ -162,7 +199,7 @@ class MainActivity : Activity() {
             )
         )
         root.addView(
-            scroll,
+            contactsScrollView,
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 0,
@@ -200,23 +237,38 @@ class MainActivity : Activity() {
 
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(dp(12), dp(8), dp(12), dp(8))
+            setPadding(dp(10), dp(6), dp(10), dp(6))
             setBackgroundColor(0xFFE2E8F0.toInt())
         }
 
         for ((code, label) in languages) {
             val isSelected = code == currentLang
+
+            val buttonDrawable = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(14).toFloat()
+                setColor(if (isSelected) 0xFF24364B.toInt() else 0xFFFFFFFF.toInt())
+                setStroke(
+                    dp(1),
+                    if (isSelected) 0xFF24364B.toInt() else 0xFFCBD5E1.toInt()
+                )
+            }
+
             val btn = Button(this).apply {
                 text = label
-                textSize = 12f
-                setPadding(dp(8), dp(4), dp(8), dp(4))
-                setBackgroundColor(
-                    if (isSelected) 0xFF24364B.toInt() else 0xFFFFFFFF.toInt()
-                )
+                textSize = 11f
+                background = buttonDrawable
+                setPadding(dp(10), dp(2), dp(10), dp(2))
                 setTextColor(
                     if (isSelected) 0xFFFFFFFF.toInt() else 0xFF24364B.toInt()
                 )
+                minWidth = 0
+                minHeight = 0
+                minimumWidth = 0
+                minimumHeight = 0
+                stateListAnimator = null
                 setOnClickListener {
+                    SoundManager.playClick(this@MainActivity)
                     if (code != currentLang) {
                         LocaleHelper.setLanguage(this@MainActivity, code)
                         recreate()
@@ -225,9 +277,9 @@ class MainActivity : Activity() {
             }
             val params = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
+                dp(32)
             ).apply {
-                setMargins(dp(4), 0, dp(4), 0)
+                setMargins(dp(3), 0, dp(3), 0)
             }
             row.addView(btn, params)
         }
@@ -247,11 +299,15 @@ class MainActivity : Activity() {
         )
 
         contactList.removeAllViews()
-        emptyMessage.visibility =
-            if (contacts.isEmpty()) View.VISIBLE else View.GONE
-
-        for (contact in contacts) {
-            contactList.addView(createContactRow(contact))
+        if (contacts.isEmpty()) {
+            emptyMessage.visibility = View.VISIBLE
+            contactsScrollView.visibility = View.GONE
+        } else {
+            emptyMessage.visibility = View.GONE
+            contactsScrollView.visibility = View.VISIBLE
+            for (contact in contacts) {
+                contactList.addView(createContactRow(contact))
+            }
         }
     }
 
@@ -292,6 +348,7 @@ class MainActivity : Activity() {
         val messagesButton = Button(this).apply {
             text = getString(R.string.open_messages)
             setOnClickListener {
+                SoundManager.playClick(this@MainActivity)
                 val intent = android.content.Intent(
                     this@MainActivity,
                     ConversationActivity::class.java
@@ -319,6 +376,7 @@ class MainActivity : Activity() {
         row.isClickable = true
         row.isFocusable = true
         row.setOnClickListener {
+            SoundManager.playClick(this@MainActivity)
             showContactDetails(contact)
         }
         return row
@@ -338,12 +396,16 @@ class MainActivity : Activity() {
             .setTitle(fullName)
             .setMessage(details)
             .setPositiveButton(R.string.edit_contact) { _, _ ->
+                SoundManager.playClick(this)
                 showContactForm(contact)
             }
             .setNeutralButton(R.string.delete_contact) { _, _ ->
+                SoundManager.playClick(this)
                 confirmDeleteContact(contact)
             }
-            .setNegativeButton(R.string.close, null)
+            .setNegativeButton(R.string.close) { _, _ ->
+                SoundManager.playClick(this)
+            }
             .show()
     }
 
@@ -355,8 +417,11 @@ class MainActivity : Activity() {
             .setMessage(
                 getString(R.string.confirm_delete_message, fullName)
             )
-            .setNegativeButton(R.string.cancel, null)
+            .setNegativeButton(R.string.cancel) { _, _ ->
+                SoundManager.playClick(this)
+            }
             .setPositiveButton(R.string.delete_contact) { _, _ ->
+                SoundManager.playClick(this)
                 try {
                     val deleted = repository.delete(contact.id)
 
@@ -436,13 +501,16 @@ class MainActivity : Activity() {
                 }
             )
             .setView(form)
-            .setNegativeButton(R.string.cancel, null)
+            .setNegativeButton(R.string.cancel) { _, _ ->
+                SoundManager.playClick(this)
+            }
             .setPositiveButton(R.string.save, null)
             .create()
 
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                 .setOnClickListener {
+                    SoundManager.playClick(this)
                     val nameValue = firstName.text.toString().trim()
                     val phoneValue = phone.text.toString().trim()
 
@@ -469,6 +537,7 @@ class MainActivity : Activity() {
 
                         if (contact == null) {
                             repository.insert(updatedContact)
+                            SoundManager.playContactCreated(this)
                         } else {
                             val updated = repository.update(updatedContact)
 

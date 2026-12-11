@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.provider.Telephony
 import android.util.Log
+import com.ft_hangouts.SoundManager
 import com.ft_hangouts.data.repository.ContactRepository
 import com.ft_hangouts.data.repository.MessageRepository
 import com.ft_hangouts.domain.model.Contact
@@ -38,6 +39,7 @@ class SmsReceiver : BroadcastReceiver() {
             executor.execute {
                 var contacts: ContactRepository? = null
                 var messages: MessageRepository? = null
+                var isNewContactCreated = false
 
                 try {
                     contacts = ContactRepository(appContext)
@@ -51,6 +53,7 @@ class SmsReceiver : BroadcastReceiver() {
                     val contact = contacts.getAll().firstOrNull {
                         normalizePhone(it.phone) == normalizedSender
                     } ?: run {
+                        isNewContactCreated = true
                         val newContact = Contact(
                             firstName = sender,
                             phone = sender
@@ -70,6 +73,12 @@ class SmsReceiver : BroadcastReceiver() {
                             status = "RECEIVED"
                         )
                     )
+
+                    if (isNewContactCreated) {
+                        SoundManager.playContactCreated(appContext)
+                    } else {
+                        SoundManager.playSmsReceived(appContext)
+                    }
                 } catch (exception: Exception) {
                     Log.e(
                         "SmsReceiver",

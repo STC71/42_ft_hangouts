@@ -7,12 +7,15 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Typeface
+import android.os.Build
 import android.os.Bundle
 import android.telephony.SmsManager
 import android.view.Gravity
 import android.view.View
+import android.view.WindowInsets
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -46,6 +49,7 @@ class ConversationActivity : Activity() {
             finish()
             return
         }
+        SoundManager.init(this)
         createConversationScreen()
         refreshMessages()
     }
@@ -75,7 +79,17 @@ class ConversationActivity : Activity() {
             textSize = 14f
             setTextColor(0xFFFFFFFF.toInt())
             setBackgroundColor(0x33FFFFFF.toInt())
-            setOnClickListener { finish() }
+            setOnClickListener {
+                SoundManager.playClick(this@ConversationActivity)
+                finish()
+            }
+        }
+
+        val appIcon = ImageView(this).apply {
+            setImageResource(R.mipmap.ic_launcher)
+            layoutParams = LinearLayout.LayoutParams(dp(32), dp(32)).apply {
+                setMargins(dp(8), 0, dp(8), 0)
+            }
         }
 
         val title = TextView(this).apply {
@@ -83,16 +97,27 @@ class ConversationActivity : Activity() {
             textSize = 18f
             setTypeface(null, Typeface.BOLD)
             setTextColor(0xFFFFFFFF.toInt())
-            setPadding(dp(12), 0, 0, 0)
         }
 
         headerRow.addView(backButton)
+        headerRow.addView(appIcon)
         headerRow.addView(
             title,
             LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
             )
         )
+
+        headerRow.setOnApplyWindowInsetsListener { view, insets ->
+            val statusBarHeight = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                insets.getInsets(WindowInsets.Type.statusBars()).top
+            } else {
+                @Suppress("DEPRECATION")
+                insets.systemWindowInsetTop
+            }
+            view.setPadding(dp(12), statusBarHeight + dp(8), dp(16), dp(12))
+            insets
+        }
 
         messagesLayout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -129,7 +154,10 @@ class ConversationActivity : Activity() {
         }
         val sendButton = Button(this).apply {
             text = getString(R.string.send_message)
-            setOnClickListener { requestSendPermissionIfNeeded() }
+            setOnClickListener {
+                SoundManager.playClick(this@ConversationActivity)
+                requestSendPermissionIfNeeded()
+            }
         }
         row.addView(
             messageInput,
@@ -207,6 +235,7 @@ class ConversationActivity : Activity() {
             SmsManager.getDefault().sendTextMessage(
                 contactPhone, null, body, pendingIntent, null
             )
+            SoundManager.playSmsSent(this)
             messageInput.text.clear()
             refreshMessages()
         } catch (exception: Exception) {
