@@ -48,4 +48,11 @@
     <string name="last_background_message">L\'ultima volta che hai lasciato ft_hangouts è stato il %1$s.</string>
     <string name="select_language">Lingua</string>
     <string name="back_button">← Indietro</string>
+
+    <string name="settings">Impostazioni</string>
+    <string name="sound_toggle">Suoni</string>
+    <string name="vibration_toggle">Vibrazione</string>
+    <string name="theme_mode">Modalità schermo</string>
+    <string name="theme_normal">Modalità Normale</string>
+    <string name="theme_night">Modalità Notte</string>
 </resources>

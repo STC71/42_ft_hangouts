@@ -3,6 +3,10 @@ package com.ft_hangouts.receiver
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.provider.Telephony
 import android.util.Log
 import com.ft_hangouts.SoundManager
@@ -74,6 +78,10 @@ class SmsReceiver : BroadcastReceiver() {
                         )
                     )
 
+                    if (SoundManager.isVibrationEnabled(appContext)) {
+                        triggerVibration(appContext)
+                    }
+
                     if (isNewContactCreated) {
                         SoundManager.playContactCreated(appContext)
                     } else {
@@ -116,6 +124,34 @@ class SmsReceiver : BroadcastReceiver() {
                 exception
             )
             pendingResult.finish()
+        }
+    }
+
+    private fun triggerVibration(context: Context) {
+        try {
+            val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val vibratorManager =
+                    context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE)
+                        as? VibratorManager
+                vibratorManager?.defaultVibrator
+            } else {
+                @Suppress("DEPRECATION")
+                context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+            }
+
+            if (vibrator != null && vibrator.hasVibrator()) {
+                val pattern = longArrayOf(0, 200, 100, 300)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    vibrator.vibrate(
+                        VibrationEffect.createWaveform(pattern, -1)
+                    )
+                } else {
+                    @Suppress("DEPRECATION")
+                    vibrator.vibrate(pattern, -1)
+                }
+            }
+        } catch (exception: Exception) {
+            Log.e("SmsReceiver", "Could not trigger SMS vibration", exception)
         }
     }
 

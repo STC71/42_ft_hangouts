@@ -48,4 +48,11 @@
     <string name="last_background_message">마지막으로 ft_hangouts를 나간 시간: %1$s.</string>
     <string name="select_language">언어</string>
     <string name="back_button">← 뒤로</string>
+
+    <string name="settings">설정</string>
+    <string name="sound_toggle">소리</string>
+    <string name="vibration_toggle">진동</string>
+    <string name="theme_mode">화면 모드</string>
+    <string name="theme_normal">일반 모드</string>
+    <string name="theme_night">야간 모드</string>
 </resources>

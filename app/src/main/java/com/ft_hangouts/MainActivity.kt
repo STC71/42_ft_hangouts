@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
 import android.app.AlertDialog
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
@@ -31,10 +32,13 @@ class MainActivity : Activity() {
     private lateinit var emptyMessage: TextView
     private lateinit var contactsScrollView: ScrollView
 
-    private val blue = 0xFF24364B.toInt()
-    private val screenBackground = 0xFFF4F6F8.toInt()
-    private val white = 0xFFFFFFFF.toInt()
-    private val gray = 0xFF667085.toInt()
+    private var isNight = false
+    private var blue = 0xFF24364B.toInt()
+    private var screenBackground = 0xFFF4F6F8.toInt()
+    private var cardBackground = 0xFFFFFFFF.toInt()
+    private var white = 0xFFFFFFFF.toInt()
+    private var textColor = 0xFF24364B.toInt()
+    private var gray = 0xFF667085.toInt()
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LocaleHelper.applyLocale(newBase))
@@ -44,6 +48,14 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         repository = ContactRepository(this)
         SoundManager.init(this)
+
+        isNight = SoundManager.getThemeMode(this) == "NIGHT"
+        blue = if (isNight) 0xFF0F172A.toInt() else 0xFF24364B.toInt()
+        screenBackground = if (isNight) 0xFF121824.toInt() else 0xFFF4F6F8.toInt()
+        cardBackground = if (isNight) 0xFF1E293B.toInt() else 0xFFFFFFFF.toInt()
+        textColor = if (isNight) 0xFFF8FAFC.toInt() else 0xFF24364B.toInt()
+        gray = if (isNight) 0xFF94A3B8.toInt() else 0xFF667085.toInt()
+
         createScreen()
         requestSmsPermission()
     }
@@ -51,6 +63,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         refreshContacts()
+        SettingsDialogHelper.checkAndReopenIfNeeded(this) { recreate() }
     }
 
     override fun onDestroy() {
@@ -137,11 +150,30 @@ class MainActivity : Activity() {
             text = getString(R.string.app_name)
             textSize = 22f
             setTextColor(white)
-            setTypeface(null, android.graphics.Typeface.BOLD)
+            setTypeface(null, Typeface.BOLD)
+        }
+
+        val settingsBtn = ImageView(this).apply {
+            setImageResource(R.drawable.ic_settings)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            background = null
+            isClickable = true
+            isFocusable = true
+            setPadding(dp(4), dp(4), dp(4), dp(4))
+            layoutParams = LinearLayout.LayoutParams(dp(36), dp(36))
+            setOnClickListener {
+                SettingsDialogHelper.show(this@MainActivity) {
+                    recreate()
+                }
+            }
         }
 
         headerContainer.addView(appIcon)
-        headerContainer.addView(headerText)
+        headerContainer.addView(
+            headerText,
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        )
+        headerContainer.addView(settingsBtn)
 
         headerContainer.setOnApplyWindowInsetsListener { view, insets ->
             val statusBarHeight = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -154,12 +186,11 @@ class MainActivity : Activity() {
             insets
         }
 
-        val languageBar = createLanguageBar()
-
         contactCount = TextView(this).apply {
             textSize = 16f
-            setTextColor(blue)
-            setPadding(dp(20), dp(12), dp(20), dp(8))
+            setTextColor(textColor)
+            setTypeface(null, Typeface.BOLD)
+            setPadding(dp(20), dp(16), dp(20), dp(8))
         }
 
         emptyMessage = TextView(this).apply {
@@ -179,8 +210,24 @@ class MainActivity : Activity() {
             addView(contactList)
         }
 
+        val addButtonDrawable = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = dp(14).toFloat()
+            setColor(if (isNight) 0xFF3B82F6.toInt() else blue)
+        }
+
         val addButton = Button(this).apply {
             text = getString(R.string.add_contact)
+            textSize = 15f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(white)
+            background = addButtonDrawable
+            setPadding(dp(16), dp(10), dp(16), dp(10))
+            minWidth = 0
+            minHeight = 0
+            minimumWidth = 0
+            minimumHeight = 0
+            stateListAnimator = null
             setOnClickListener {
                 SoundManager.playClick(this@MainActivity)
                 showContactForm()
@@ -188,7 +235,6 @@ class MainActivity : Activity() {
         }
 
         root.addView(headerContainer)
-        root.addView(languageBar)
         root.addView(contactCount)
         root.addView(
             emptyMessage,
@@ -210,84 +256,13 @@ class MainActivity : Activity() {
             addButton,
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
+                dp(44)
             ).apply {
                 setMargins(dp(16), dp(8), dp(16), dp(12))
             }
         )
 
         setContentView(root)
-    }
-
-    private fun createLanguageBar(): View {
-        val currentLang = LocaleHelper.getLanguage(this)
-
-        val languages = listOf(
-            "es" to "🇪🇸 ES",
-            "en" to "🇬🇧 EN",
-            "pt" to "🇵🇹 PT",
-            "fr" to "🇫🇷 FR",
-            "de" to "🇩🇪 DE",
-            "it" to "🇮🇹 IT",
-            "uk" to "🇺🇦 UK",
-            "ko" to "🇰🇷 KO",
-            "ja" to "🇯🇵 JA",
-            "ar" to "🇸🇦 AR"
-        )
-
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(dp(10), dp(6), dp(10), dp(6))
-            setBackgroundColor(0xFFE2E8F0.toInt())
-        }
-
-        for ((code, label) in languages) {
-            val isSelected = code == currentLang
-
-            val buttonDrawable = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = dp(14).toFloat()
-                setColor(if (isSelected) 0xFF24364B.toInt() else 0xFFFFFFFF.toInt())
-                setStroke(
-                    dp(1),
-                    if (isSelected) 0xFF24364B.toInt() else 0xFFCBD5E1.toInt()
-                )
-            }
-
-            val btn = Button(this).apply {
-                text = label
-                textSize = 11f
-                background = buttonDrawable
-                setPadding(dp(10), dp(2), dp(10), dp(2))
-                setTextColor(
-                    if (isSelected) 0xFFFFFFFF.toInt() else 0xFF24364B.toInt()
-                )
-                minWidth = 0
-                minHeight = 0
-                minimumWidth = 0
-                minimumHeight = 0
-                stateListAnimator = null
-                setOnClickListener {
-                    SoundManager.playClick(this@MainActivity)
-                    if (code != currentLang) {
-                        LocaleHelper.setLanguage(this@MainActivity, code)
-                        recreate()
-                    }
-                }
-            }
-            val params = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                dp(32)
-            ).apply {
-                setMargins(dp(3), 0, dp(3), 0)
-            }
-            row.addView(btn, params)
-        }
-
-        return HorizontalScrollView(this).apply {
-            isFillViewport = true
-            addView(row)
-        }
     }
 
     private fun refreshContacts() {
@@ -314,22 +289,22 @@ class MainActivity : Activity() {
     private fun createContactRow(contact: Contact): View {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(white)
+            setBackgroundColor(cardBackground)
             setPadding(dp(16), dp(14), dp(16), dp(14))
         }
 
         val name = TextView(this).apply {
             text = "${contact.firstName} ${contact.lastName}".trim()
             textSize = 18f
-            setTextColor(blue)
-            setTypeface(null, android.graphics.Typeface.BOLD)
+            setTextColor(textColor)
+            setTypeface(null, Typeface.BOLD)
         }
 
         val phone = TextView(this).apply {
             text = contact.phone
             textSize = 15f
             setTextColor(gray)
-            setPadding(0, dp(5), 0, 0)
+            setPadding(0, dp(4), 0, 0)
         }
 
         row.addView(name)
@@ -340,13 +315,28 @@ class MainActivity : Activity() {
                 text = contact.email
                 textSize = 14f
                 setTextColor(gray)
-                setPadding(0, dp(3), 0, 0)
+                setPadding(0, dp(2), 0, 0)
             }
             row.addView(email)
         }
 
+        val msgBtnDrawable = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = dp(10).toFloat()
+            setColor(if (isNight) 0xFF3B82F6.toInt() else blue)
+        }
+
         val messagesButton = Button(this).apply {
             text = getString(R.string.open_messages)
+            textSize = 13f
+            setTextColor(white)
+            background = msgBtnDrawable
+            setPadding(dp(14), dp(6), dp(14), dp(6))
+            minWidth = 0
+            minHeight = 0
+            minimumWidth = 0
+            minimumHeight = 0
+            stateListAnimator = null
             setOnClickListener {
                 SoundManager.playClick(this@MainActivity)
                 val intent = android.content.Intent(
@@ -363,7 +353,15 @@ class MainActivity : Activity() {
                 startActivity(intent)
             }
         }
-        row.addView(messagesButton)
+
+        val msgBtnParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            dp(36)
+        ).apply {
+            setMargins(0, dp(8), 0, 0)
+        }
+
+        row.addView(messagesButton, msgBtnParams)
 
         val params = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,

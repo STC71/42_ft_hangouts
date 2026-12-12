@@ -48,4 +48,11 @@
     <string name="last_background_message">最後にft_hangoutsを離れた時間: %1$s。</string>
     <string name="select_language">言語</string>
     <string name="back_button">← 戻る</string>
+
+    <string name="settings">設定</string>
+    <string name="sound_toggle">効果音</string>
+    <string name="vibration_toggle">バイブレーション</string>
+    <string name="theme_mode">画面モード</string>
+    <string name="theme_normal">通常モード</string>
+    <string name="theme_night">ダークモード</string>
 </resources>

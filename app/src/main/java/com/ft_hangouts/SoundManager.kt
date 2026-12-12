@@ -6,12 +6,48 @@ import android.media.SoundPool
 
 object SoundManager {
 
+    private const val PREFERENCES_NAME = "ft_hangouts_prefs"
+    private const val KEY_SOUND_ENABLED = "sound_enabled"
+    private const val KEY_VIBRATION_ENABLED = "vibration_enabled"
+    const val KEY_THEME_MODE = "theme_mode"
+
     private var soundPool: SoundPool? = null
     private var soundClickId: Int = 0
     private var soundSmsSentId: Int = 0
     private var soundSmsReceivedId: Int = 0
     private var soundContactCreatedId: Int = 0
+    private var soundSettingsId: Int = 0
     private var isInitialized = false
+
+    fun isSoundEnabled(context: Context): Boolean {
+        val prefs = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+        return prefs.getBoolean(KEY_SOUND_ENABLED, true)
+    }
+
+    fun setSoundEnabled(context: Context, enabled: Boolean) {
+        val prefs = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putBoolean(KEY_SOUND_ENABLED, enabled).apply()
+    }
+
+    fun isVibrationEnabled(context: Context): Boolean {
+        val prefs = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+        return prefs.getBoolean(KEY_VIBRATION_ENABLED, true)
+    }
+
+    fun setVibrationEnabled(context: Context, enabled: Boolean) {
+        val prefs = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putBoolean(KEY_VIBRATION_ENABLED, enabled).apply()
+    }
+
+    fun getThemeMode(context: Context): String {
+        val prefs = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+        return prefs.getString(KEY_THEME_MODE, "NORMAL") ?: "NORMAL"
+    }
+
+    fun setThemeMode(context: Context, mode: String) {
+        val prefs = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putString(KEY_THEME_MODE, mode).apply()
+    }
 
     fun init(context: Context) {
         if (isInitialized) return
@@ -32,28 +68,39 @@ object SoundManager {
             soundSmsSentId = pool.load(appContext, R.raw.sound_sms_sent, 1)
             soundSmsReceivedId = pool.load(appContext, R.raw.sound_sms_received, 1)
             soundContactCreatedId = pool.load(appContext, R.raw.sound_contact_created, 1)
+            soundSettingsId = pool.load(appContext, R.raw.sound_settings, 1)
         }
 
         isInitialized = true
     }
 
     fun playClick(context: Context) {
+        if (!isSoundEnabled(context)) return
         init(context)
         soundPool?.play(soundClickId, 0.8f, 0.8f, 1, 0, 1.0f)
     }
 
     fun playSmsSent(context: Context) {
+        if (!isSoundEnabled(context)) return
         init(context)
         soundPool?.play(soundSmsSentId, 0.9f, 0.9f, 1, 0, 1.0f)
     }
 
     fun playSmsReceived(context: Context) {
+        if (!isSoundEnabled(context)) return
         init(context)
         soundPool?.play(soundSmsReceivedId, 1.0f, 1.0f, 1, 0, 1.0f)
     }
 
     fun playContactCreated(context: Context) {
+        if (!isSoundEnabled(context)) return
         init(context)
         soundPool?.play(soundContactCreatedId, 1.0f, 1.0f, 1, 0, 1.0f)
+    }
+
+    fun playSettings(context: Context) {
+        if (!isSoundEnabled(context)) return
+        init(context)
+        soundPool?.play(soundSettingsId, 1.0f, 1.0f, 1, 0, 1.0f)
     }
 }

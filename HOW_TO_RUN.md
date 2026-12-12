@@ -4,19 +4,17 @@
 [![Gradle](https://img.shields.io/badge/Gradle-8.13-02303A?style=for-the-badge&logo=gradle&logoColor=white)](https://gradle.org)
 [![ADB](https://img.shields.io/badge/ADB-Android%20Debug%20Bridge-black?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com/tools/adb)
 
-Esta guía detalla paso a paso cómo compilar, instalar, ejecutar y probar **ft_hangouts** utilizando dos métodos basados en emulación:
-1. 🖥️ **Desde el entorno gráfico Android Studio**.
-2. 💻 **Mediante la consola de terminal (CLI) y emuladores de Android**.
-
-> 💡 **Nota de Entorno de Pruebas**: Todas las pruebas de recepción y envío de mensajería SMS se realizan **exclusivamente en emuladores de Android** mediante comandos ADB de simulación o interacción entre instancias virtuales.
+Esta guía detalla paso a paso cómo compilar, instalar, ejecutar y probar **ft_hangouts** utilizando los scripts de automatización divulgativos del proyecto:
+1. 🖥️ **Lanzamiento en Emulador de Android**: Mediante `./run_emulator.sh` o Android Studio.
+2. 📱 **Despliegue Automático en Móvil Físico**: Mediante el script automatizado `./run_android.sh`.
 
 ---
 
 ## 📑 Tabla de Contenidos
 - [1. ⚙️ Requisitos Previos del Sistema](#1-️-requisitos-previos-del-sistema)
-- [2. 🖥️ Ejecución desde Android Studio (IDE)](#2-️-ejecución-desde-android-studio-ide)
-- [3. 💻 Ejecución mediante Terminal CLI y Emulador](#3--ejecución-mediante-terminal-cli-y-emulador)
-- [4. 🧪 Pruebas de Funcionalidades y Permisos en Emulador](#4--pruebas-de-funcionalidades-y-permisos-en-emulador)
+- [2. 🖥️ Ejecución mediante `./run_emulator.sh` o Android Studio](#2-️-ejecución-mediante-run_emulatorsh-o-android-studio)
+- [3. 📱 Despliegue Automático en Móvil Físico (`./run_android.sh`)](#3--despliegue-automático-en-móvil-físico-run_androidsh)
+- [4. 🧪 Pruebas de Funcionalidades y Permisos](#4--pruebas-de-funcionalidades-y-permisos)
   - [4.1 Permisos de SMS en Tiempo de Ejecución](#41-permisos-de-sms-en-tiempo-de-ejecución)
   - [4.2 Simulación de SMS Entrantes con ADB](#42-simulación-de-sms-entrantes-con-adb)
   - [4.3 Mensajería Bidireccional entre dos Emuladores](#43-mensajería-bidireccional-entre-dos-emuladores)
@@ -36,103 +34,81 @@ Esta guía detalla paso a paso cómo compilar, instalar, ejecutar y probar **ft_
 | **Android SDK** | API Level 23 (Android 6.0) | API Level 36 (Compile) / Target API 35 |
 | **Gradle Wrapper** | Gradle 8.13 | **Gradle 8.13** (Incluido) |
 | **Kotlin Plugin** | Kotlin 2.3.20 | **Kotlin 2.3.20** |
-| **Entorno Recomendado** | Android Studio | **Android Studio 2026.2.2 (Rabbit 2)** |
+| **Scripts Automatizados** | Bash shell | **`./run_emulator.sh`** y **`./run_android.sh`** |
 
 [⬆️ Volver arriba](#-guía-completa-de-ejecución--ft_hangouts)
 
 ---
 
-## 2. 🖥️ Ejecución desde Android Studio (IDE)
+## 2. 🖥️ Ejecución mediante `./run_emulator.sh` o Android Studio
 
-### Paso 1: Abrir el Proyecto
-1. Inicia **Android Studio** (Versión 2026.2.2 Rabbit 2 o superior).
-2. Selecciona **Open** (o `File > Open...`).
-3. Navega hasta la carpeta del proyecto `/ruta/a/ft_hangouts` y pulsa **OK**.
-4. Espera a que se complete la sincronización inicial de Gradle (*Gradle Sync*).
+### Opción A: Mediante el Lanzador Automatizado (`./run_emulator.sh`)
+```bash
+# Otorgar permisos e iniciar el emulador del proyecto
+chmod +x run_emulator.sh
+./run_emulator.sh
+```
 
-### Paso 2: Crear e Iniciar un Dispositivo Virtual (AVD)
-1. Abre el gestor de dispositivos: **Tools > Device Manager**.
-2. Haz clic en **Create Device** (+).
-3. Selecciona un perfil de hardware (por ejemplo, **Pixel 8**).
-4. Elige una imagen del sistema con **Android 14 (API 34)** o **Android 15 (API 35)** (x86_64).
-5. Pulsa **Finish** y arranca el emulador.
-
-### Paso 3: Compilar y Ejecutar
-1. En la barra superior, confirma que el módulo seleccionado sea **`app`** y la variante sea **`debug`**.
-2. Selecciona el emulador encendido en el desplegable de dispositivos.
-3. Haz clic en el botón verde de **Run** (▶) o presiona `Shift + F10`.
+### Opción B: Desde el entorno gráfico Android Studio
+1. Inicia **Android Studio**.
+2. Selecciona **Open** (o `File > Open...`), elige la carpeta del proyecto y espera al *Gradle Sync*.
+3. Selecciona tu emulador creado en el gestor de dispositivos (**Device Manager**).
+4. Haz clic en el botón verde de **Run** (▶) o presiona `Shift + F10`.
 
 [⬆️ Volver arriba](#-guía-completa-de-ejecución--ft_hangouts)
 
 ---
 
-## 3. 💻 Ejecución mediante Terminal CLI y Emulador
+## 3. 📱 Despliegue Automático en Móvil Físico (`./run_android.sh`)
 
-### Paso 1: Compilar la Aplicación desde la Terminal
-Navega a la raíz del proyecto y asigna permisos de ejecución al wrapper de Gradle:
+Para instalar e iniciar automáticamente **ft_hangouts** en tu smartphone Android personal:
 
+### Paso 1: Preparación Rápida del Móvil
+1. Ve a **Ajustes > Acerca del teléfono** y pulsa **7 veces** en `Número de compilación`.
+2. En **Opciones de desarrollador**, activa la casilla **Depuración por USB**.
+3. Conecta el teléfono al ordenador mediante cable USB y acepta el mensaje *"¿Permitir depuración por USB?"*.
+
+### Paso 2: Ejecutar el Desplegador Automatizado
 ```bash
-cd /ruta/a/ft_hangouts
-chmod +x gradlew
-
-# Compilar el ejecutable APK en modo Debug
-./gradlew clean assembleDebug
-```
-El ejecutable generado se ubicará en: `app/build/outputs/apk/debug/app-debug.apk`.
-
-### Paso 2: Iniciar el Emulador por Consola
-Para listar las máquinas virtuales disponibles:
-```bash
-$ANDROID_HOME/emulator/emulator -list-avds
+chmod +x run_android.sh
+./run_android.sh
 ```
 
-Para arrancar el emulador en segundo plano:
-```bash
-$ANDROID_HOME/emulator/emulator -avd Nombre_De_Tu_Emulador &
-```
-
-Comprueba que ADB reconoce el emulador:
-```bash
-adb devices
-```
-
-### Paso 3: Instalar e Iniciar la App mediante ADB
-```bash
-# Instalar el APK en el emulador
-./gradlew installDebug
-
-# Iniciar la actividad principal (MainActivity)
-adb shell am start -n com.ft_hangouts/.MainActivity
-```
+El script guiará el proceso paso a paso:
+1. Localiza el SDK y ADB en tu sistema.
+2. Escanea la conexión con tu smartphone físico (mostrando marca, modelo e ID).
+3. Compila el ejecutable APK Debug.
+4. Instala la app en tu teléfono.
+5. Otorga automáticamente los permisos requeridos (`RECEIVE_SMS`, `SEND_SMS`, `VIBRATE`).
+6. Inicia `MainActivity` en la pantalla de tu móvil.
 
 [⬆️ Volver arriba](#-guía-completa-de-ejecución--ft_hangouts)
 
 ---
 
-## 4. 🧪 Pruebas de Funcionalidades y Permisos en Emulador
+## 4. 🧪 Pruebas de Funcionalidades y Permisos
 
 ### 4.1 Permisos de SMS en Tiempo de Ejecución
-Al abrir la aplicación, se solicitarán los permisos de SMS.
-
 - **Otorgar mediante ADB directamente**:
   ```bash
   adb shell pm grant com.ft_hangouts android.permission.RECEIVE_SMS
   adb shell pm grant com.ft_hangouts android.permission.SEND_SMS
+  adb shell pm grant com.ft_hangouts android.permission.VIBRATE
   ```
 
 ---
 
 ### 4.2 Simulación de SMS Entrantes con ADB
-Puedes simular el envío de un SMS desde cualquier número hacia el emulador:
+Puedes simular el envío de un SMS desde cualquier número hacia tu dispositivo o emulador:
 
 ```bash
-adb emu sms send +34612345678 "¡Hola! Este es un mensaje de prueba en emulador."
+adb emu sms send +34612345678 "¡Hola! Este es un mensaje de prueba para ft_hangouts."
 ```
 
 **Comportamiento esperado**:
 1. `SmsReceiver` intercepta el mensaje asíncronamente.
-2. Si el número no existe, crea un nuevo contacto automáticamente.
-3. El mensaje se guarda en SQLite y aparece en la pantalla de conversación.
+2. Se activa la vibración de doble pulso y la notificación sonora `sound_sms_received.wav`.
+3. Si el número no existe, crea un nuevo contacto automáticamente activando la fanfarria festiva `sound_contact_created.wav`.
 
 ---
 
@@ -164,18 +140,11 @@ adb emu sms send +34612345678 "¡Hola! Este es un mensaje de prueba en emulador.
 
 ## 5. 🔍 Inspección de la Base de Datos SQLite con `run-as`
 
-Debido a los permisos de seguridad de Android en emuladores y dispositivos sin root, la base de datos se guarda en el espacio privado de la aplicación: `/data/data/com.ft_hangouts/databases/ft_hangouts.db`.
-
-Para acceder a ella mediante ADB utilizando **`run-as`**:
+Para acceder a la base de datos relacional mediante ADB utilizando **`run-as`**:
 
 ```bash
 # 1. Abrir la shell interactiva de la aplicación con run-as
 adb shell "run-as com.ft_hangouts sqlite3 /data/data/com.ft_hangouts/databases/ft_hangouts.db"
-
-# O acceder paso a paso:
-adb shell
-run-as com.ft_hangouts
-sqlite3 databases/ft_hangouts.db
 
 # 2. Consultar la lista de contactos
 sqlite> SELECT id, first_name, last_name, phone FROM contacts;
@@ -193,8 +162,8 @@ sqlite> .exit
 
 ## 6. 🛠️ Solución de Problemas Frecuentes
 
-### ❓ P: `run-as` devuelve "Package 'com.ft_hangouts' is not debuggable".
-- **Respuesta**: Asegúrate de haber compilado la versión de depuración con `./gradlew assembleDebug` o ejecutando desde Android Studio en modo Debug.
+### ❓ P: `./run_android.sh` devuelve "No se ha detectado ningún teléfono móvil físico".
+- **Respuesta**: Asegúrate de que el cable USB transmite datos y de haber aceptado la ventana emergente *"¿Permitir depuración por USB?"* en la pantalla del smartphone.
 
 ### ❓ P: ¿Cómo restablecer la aplicación y borrar la base de datos por completo?
 - **Respuesta**: Ejecuta el comando de limpieza de datos de la app:

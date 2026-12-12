@@ -48,4 +48,11 @@
     <string name="last_background_message">Останній раз ви залишали ft_hangouts о %1$s.</string>
     <string name="select_language">Мова</string>
     <string name="back_button">← Назад</string>
+
+    <string name="settings">Налаштування</string>
+    <string name="sound_toggle">Звуки</string>
+    <string name="vibration_toggle">Вібрація</string>
+    <string name="theme_mode">Режим екрана</string>
+    <string name="theme_normal">Звичайний режим</string>
+    <string name="theme_night">Нічний режим</string>
 </resources>

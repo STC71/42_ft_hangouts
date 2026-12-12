@@ -4,12 +4,10 @@ import android.Manifest
 import android.app.Activity
 import android.app.PendingIntent
 import android.content.Context
-import android.util.Log
-import android.content.IntentFilter
-import android.content.BroadcastReceiver
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.telephony.SmsManager
@@ -38,27 +36,13 @@ class ConversationActivity : Activity() {
     private var contactName = ""
     private var contactPhone = ""
 
-    private var smsStatusReceiverRegistered = false
-
-    private val smsStatusReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action != SmsSentReceiver.ACTION_SMS_STATUS_UPDATED) {
-                return
-            }
-
-            val messageId = intent.getLongExtra("message_id", -1)
-            val status = intent.getStringExtra("message_status").orEmpty()
-
-            Log.d(
-                "ConversationActivity",
-                "Refreshing conversation: messageId=$messageId, status=$status"
-            )
-
-            if (::messagesLayout.isInitialized) {
-                refreshMessages()
-            }
-        }
-    }
+    private var isNight = false
+    private var screenBackground = 0xFFF4F6F8.toInt()
+    private var headerBlue = 0xFF24364B.toInt()
+    private var incomingBubbleColor = 0xFFFFFFFF.toInt()
+    private var outgoingBubbleColor = 0xFFDCEBFA.toInt()
+    private var textColor = 0xFF202124.toInt()
+    private var subTextColor = 0xFF667085.toInt()
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LocaleHelper.applyLocale(newBase))
@@ -75,6 +59,15 @@ class ConversationActivity : Activity() {
             return
         }
         SoundManager.init(this)
+
+        isNight = SoundManager.getThemeMode(this) == "NIGHT"
+        screenBackground = if (isNight) 0xFF121824.toInt() else 0xFFF4F6F8.toInt()
+        headerBlue = if (isNight) 0xFF0F172A.toInt() else 0xFF24364B.toInt()
+        incomingBubbleColor = if (isNight) 0xFF1E293B.toInt() else 0xFFFFFFFF.toInt()
+        outgoingBubbleColor = if (isNight) 0xFF1E3A8A.toInt() else 0xFFDCEBFA.toInt()
+        textColor = if (isNight) 0xFFF8FAFC.toInt() else 0xFF202124.toInt()
+        subTextColor = if (isNight) 0xFF94A3B8.toInt() else 0xFF667085.toInt()
+
         createConversationScreen()
         refreshMessages()
     }
@@ -84,67 +77,32 @@ class ConversationActivity : Activity() {
         if (::messagesLayout.isInitialized) {
             refreshMessages()
         }
-    }
-
-    override fun onStart() {
-        super.onStart()
-
-        if (!smsStatusReceiverRegistered) {
-            val filter = IntentFilter(
-                SmsSentReceiver.ACTION_SMS_STATUS_UPDATED
-            )
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                registerReceiver(
-                    smsStatusReceiver,
-                    filter,
-                    Context.RECEIVER_NOT_EXPORTED
-                )
-            } else {
-                registerReceiver(smsStatusReceiver, filter)
-            }
-
-            smsStatusReceiverRegistered = true
-
-            Log.d(
-                "ConversationActivity",
-                "SMS status receiver registered"
-            )
-        }
-    }
-
-    override fun onStop() {
-        if (smsStatusReceiverRegistered) {
-            unregisterReceiver(smsStatusReceiver)
-            smsStatusReceiverRegistered = false
-
-            Log.d(
-                "ConversationActivity",
-                "SMS status receiver unregistered"
-            )
-        }
-
-        super.onStop()
+        SettingsDialogHelper.checkAndReopenIfNeeded(this) { recreate() }
     }
 
     private fun createConversationScreen() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(0xFFF4F6F8.toInt())
+            setBackgroundColor(screenBackground)
         }
 
         val headerRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(0xFF24364B.toInt())
+            setBackgroundColor(headerBlue)
             setPadding(dp(12), dp(12), dp(16), dp(12))
         }
 
-        val backButton = Button(this).apply {
-            text = getString(R.string.back_button)
-            textSize = 14f
-            setTextColor(0xFFFFFFFF.toInt())
-            setBackgroundColor(0x33FFFFFF.toInt())
+        val backButton = ImageView(this).apply {
+            setImageResource(R.drawable.ic_back)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            background = null
+            isClickable = true
+            isFocusable = true
+            setPadding(dp(4), dp(4), dp(4), dp(4))
+            layoutParams = LinearLayout.LayoutParams(dp(36), dp(36)).apply {
+                setMargins(0, 0, dp(8), 0)
+            }
             setOnClickListener {
                 SoundManager.playClick(this@ConversationActivity)
                 finish()
@@ -154,7 +112,7 @@ class ConversationActivity : Activity() {
         val appIcon = ImageView(this).apply {
             setImageResource(R.mipmap.ic_launcher)
             layoutParams = LinearLayout.LayoutParams(dp(32), dp(32)).apply {
-                setMargins(dp(8), 0, dp(8), 0)
+                setMargins(dp(4), 0, dp(8), 0)
             }
         }
 
@@ -165,6 +123,21 @@ class ConversationActivity : Activity() {
             setTextColor(0xFFFFFFFF.toInt())
         }
 
+        val settingsBtn = ImageView(this).apply {
+            setImageResource(R.drawable.ic_settings)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            background = null
+            isClickable = true
+            isFocusable = true
+            setPadding(dp(4), dp(4), dp(4), dp(4))
+            layoutParams = LinearLayout.LayoutParams(dp(36), dp(36))
+            setOnClickListener {
+                SettingsDialogHelper.show(this@ConversationActivity) {
+                    recreate()
+                }
+            }
+        }
+
         headerRow.addView(backButton)
         headerRow.addView(appIcon)
         headerRow.addView(
@@ -173,6 +146,7 @@ class ConversationActivity : Activity() {
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
             )
         )
+        headerRow.addView(settingsBtn)
 
         headerRow.setOnApplyWindowInsetsListener { view, insets ->
             val statusBarHeight = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -212,24 +186,52 @@ class ConversationActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(8), dp(8), dp(8), dp(8))
+            setBackgroundColor(if (isNight) 0xFF1E293B.toInt() else 0xFFFFFFFF.toInt())
         }
         messageInput = EditText(this).apply {
             hint = getString(R.string.message_hint)
             minLines = 1
             maxLines = 3
+            setTextColor(textColor)
+            setHintTextColor(subTextColor)
         }
+
+        val sendBtnDrawable = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = dp(12).toFloat()
+            setColor(if (isNight) 0xFF3B82F6.toInt() else 0xFF24364B.toInt())
+        }
+
         val sendButton = Button(this).apply {
             text = getString(R.string.send_message)
+            textSize = 14f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(0xFFFFFFFF.toInt())
+            background = sendBtnDrawable
+            setPadding(dp(16), dp(8), dp(16), dp(8))
+            minWidth = 0
+            minHeight = 0
+            minimumWidth = 0
+            minimumHeight = 0
+            stateListAnimator = null
             setOnClickListener {
                 SoundManager.playClick(this@ConversationActivity)
                 requestSendPermissionIfNeeded()
             }
         }
+
+        val sendBtnParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            dp(40)
+        ).apply {
+            setMargins(dp(8), 0, 0, 0)
+        }
+
         row.addView(
             messageInput,
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         )
-        row.addView(sendButton)
+        row.addView(sendButton, sendBtnParams)
         return row
     }
 
@@ -322,7 +324,7 @@ class ConversationActivity : Activity() {
             val empty = TextView(this).apply {
                 text = getString(R.string.no_messages)
                 gravity = Gravity.CENTER
-                setTextColor(0xFF667085.toInt())
+                setTextColor(subTextColor)
                 setPadding(dp(12), dp(24), dp(12), dp(24))
             }
             messagesLayout.addView(empty)
@@ -333,17 +335,22 @@ class ConversationActivity : Activity() {
 
     private fun addMessageBubble(message: Message) {
         val outgoing = message.direction == MessageDirection.OUTGOING
+
+        val bubbleDrawable = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = dp(14).toFloat()
+            setColor(if (outgoing) outgoingBubbleColor else incomingBubbleColor)
+        }
+
         val bubble = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(12), dp(8), dp(12), dp(8))
-            setBackgroundColor(
-                if (outgoing) 0xFFDCEBFA.toInt() else 0xFFFFFFFF.toInt()
-            )
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            background = bubbleDrawable
         }
         val body = TextView(this).apply {
             text = message.body
             textSize = 16f
-            setTextColor(0xFF202124.toInt())
+            setTextColor(textColor)
         }
         val langCode = LocaleHelper.getLanguage(this)
         val currentLocale = Locale.forLanguageTag(langCode)
@@ -359,7 +366,7 @@ class ConversationActivity : Activity() {
         val metadata = TextView(this).apply {
             text = "$date · $status"
             textSize = 11f
-            setTextColor(0xFF667085.toInt())
+            setTextColor(subTextColor)
             gravity = Gravity.END
         }
         bubble.addView(body)

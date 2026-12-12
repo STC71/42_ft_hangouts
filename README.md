@@ -3,6 +3,7 @@
 [![Android SDK](https://img.shields.io/badge/Android%20SDK-API%2036%20%7C%20Min%2023-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.3.20-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![SQLite](https://img.shields.io/badge/SQLite-Database%20Engine-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org)
+[![Theme Mode](https://img.shields.io/badge/Theme-Normal%20%2B%20Modo%20Noche-121824?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com)
 [![SoundPool FX](https://img.shields.io/badge/Audio-SoundPool%20Audio%20FX-FF4081?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com)
 [![Idiomas](https://img.shields.io/badge/Idiomas-10%20Idiomas%20%C2%B7%20Espa%C3%B1ol%20predeterminado-FF6F00?style=for-the-badge&logo=googletranslate&logoColor=white)](https://developer.android.com)
 [![Gradle](https://img.shields.io/badge/Gradle-8.13-02303A?style=for-the-badge&logo=gradle&logoColor=white)](https://gradle.org)
@@ -13,7 +14,7 @@
   ██╔════╝╚══██╔══╝    ██║  ██║██╔══██╗████╗  ██║██╔════╝ ██╔═══██╗██║╚══██╔══╝██╔════╝
   █████╗     ██║       ███████║██████╔╝██╔██╗ ██║██║  ███╗██║   ██║██║   ██║   ███████╗
   ██╔══╝     ██║       ██╔══██║██╔══██╗██║╚██╗██║██║   ██║██║   ██║██║   ██║   ╚════██║
-  ██║        ██║       ██║  ██║██║  ██║██║ ╚████║╚██████╔╝╚██████╔╝██║   ██║   ███████║
+  ██║        ██║       ██║  ██║██║  ██║██║ ╚████║╚██████╔╝╚██████╔╝██║   ██║   ███████╗
   ╚═╝        ╚═╝       ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝  ╚═════╝ ╚═╝   ╚═╝   ╚══════╝
 ```
 
@@ -24,12 +25,13 @@
 - [2. ✨ Funcionalidades Principales](#2--funcionalidades-principales)
 - [3. 🏗️ Arquitectura y Patrones de Diseño](#3--arquitectura-y-patrones-de-diseño)
 - [4. 📂 Navegación por la Documentación y Estructura](#4--navegación-por-la-documentación-y-estructura)
-- [5. 🎵 Sistema de Efectos de Sonido](#5--sistema-de-efectos-de-sonido)
-- [6. 🌐 Motor Multilingüe (10 Idiomas · Español Predeterminado)](#6--motor-multilingüe-10-idiomas--español-predeterminado)
-- [7. 🗄️ Resumen de Base de Datos SQLite](#7--resumen-de-base-de-datos-sqlite)
-- [8. ⏱️ Gestión del Ciclo de Vida de la Aplicación](#8--gestión-del-ciclo-de-vida-de-la-aplicación)
-- [9. 🚀 Compilación y Ejecución Rápida](#9--compilación-y-ejecución-rápida)
-- [10. 📜 Licencia y Agradecimientos](#10--licencia-y-agradecimientos)
+- [5. ⚙️ Ventana Modal de Ajustes y Modo Noche](#5--ventana-modal-de-ajustes-y-modo-noche)
+- [6. 🎵 Sistema de Efectos de Sonido y Háptica](#6--sistema-de-efectos-de-sonido-y-háptica)
+- [7. 🌐 Motor Multilingüe (10 Idiomas · Español Predeterminado)](#7--motor-multilingüe-10-idiomas--español-predeterminado)
+- [8. 🗄️ Resumen de Base de Datos SQLite](#8--resumen-de-base-de-datos-sqlite)
+- [9. ⏱️ Gestión del Ciclo de Vida de la Aplicación](#9--gestión-del-ciclo-de-vida-de-la-aplicación)
+- [10. 🚀 Compilación y Ejecución Rápida](#10--compilación-y-ejecución-rápida)
+- [11. 📜 Licencia y Agradecimientos](#11--licencia-y-agradecimientos)
 
 ---
 
@@ -37,7 +39,7 @@
 
 **ft_hangouts** es una aplicación nativa de Android desarrollada dentro del plan de estudios principal de la red **42 Network** (42 Málaga). Su propósito es implementar un cliente completo de mensajería SMS y gestión de contactos utilizando tecnologías nativas de Android sin librerías externas de terceros.
 
-El proyecto destaca por su **interfaz de usuario 100% programática en Kotlin**, efectos de sonido interactivos sintetizados con `SoundPool`, prescindiendo de archivos XML de layout, navegación con botones de retorno, icono de aplicación personalizado con transparencia y **soporte dinámico en tiempo de ejecución para 10 idiomas**, con **Español (`es`) como idioma predeterminado oficial**.
+El proyecto destaca por su **interfaz de usuario 100% programática en Kotlin**, ventana emergente modal de Ajustes (`ic_settings.png`) con contenedor desplazable `ScrollView` resistente a rotaciones en modo horizontal, distribución en **2 filas de 5 idiomas**, conmutación de **Modo Normal / Modo Noche**, control de Sonidos y Vibración, efectos de sonido interactivos sintetizados con `SoundPool`, navegación con icono transparente de retorno (`ic_back.png`), icono de aplicación transparente e **internacionalización en tiempo de ejecución para 10 idiomas**, con **Español (`es`) como idioma predeterminado oficial**.
 
 [⬆️ Volver arriba](#-ft_hangouts--aplicación-nativa-de-contactos-y-mensajería-sms)
 
@@ -49,11 +51,12 @@ El proyecto destaca por su **interfaz de usuario 100% programática en Kotlin**,
 | :--- | :--- | :--- |
 | **👤 Gestión de Contactos (CRUD)** | Crear, consultar, editar y eliminar contactos con nombre, apellidos, teléfono, email, dirección y notas. | `MainActivity`, `ContactRepository`, `DatabaseHelper` |
 | **💬 Mensajería SMS Bidireccional** | Enviar y recibir mensajes SMS en tiempo real vinculados automáticamente a los contactos (Pruebas en emulador). | `ConversationActivity`, `SmsReceiver`, `SmsSentReceiver`, `MessageRepository` |
-| **🎵 Efectos de Sonido Interactivos** | Sonidos diferenciados para pulsación de botones, envío de SMS, recepción de SMS y fanfarria al crear contacto. | `SoundManager`, `SoundPool`, `res/raw/*.wav` |
-| **🌐 Selector de 10 Idiomas** | Idioma predeterminado **Español (`es`)**, intercambiable en vivo con Inglés, Portugués, Francés, Alemán, Italiano, Ucraniano, Coreano, Japonés y Árabe. | `LocaleHelper`, selector de banderas en `MainActivity` |
-| **🔄 Botón "Volver Atrás"** | Navegación intuitiva en cabeceras UI mediante botón con icono `←`. | `ConversationActivity`, `MainActivity` |
-| **⏱️ Monitor de Salida a Segundo Plano** | Muestra un mensaje `Toast` en el idioma activo con la fecha/hora exacta en la que se dejó la aplicación al regresar. | `HangoutsApplication`, `ActivityLifecycleCallbacks` |
-| **📱 Icono de Aplicación Personalizado** | Generado en formato PNG transparente a partir del logotipo oficial de 42 e integrado en `AndroidManifest.xml`. | `AndroidManifest.xml`, `res/mipmap-*/ic_launcher.png` |
+| **⚙️ Ventana Modal de Ajustes** | Panel emergente desplazable al pulsar `ic_settings.png` a la derecha de la cabecera en todas las pantallas. | `SettingsDialogHelper`, `MainActivity`, `ConversationActivity` |
+| **🌐 Selector de 10 Idiomas en 2 Filas** | Organizados en 2 filas de 5 idiomas con **Español (`es`) predeterminado**, visualizables de un solo vistazo. | `LocaleHelper`, `SettingsDialogHelper` |
+| **🌙 Conmutación de Modo Noche** | Cambio de tema en tiempo real entre Modo Normal (Claro) y Modo Noche (Oscuro `#121824`). | `SettingsDialogHelper`, `SoundManager` |
+| **🎛️ Control de Audio y Vibración** | Interruptores independientes para activar/desactivar todos los sonidos y la respuesta háptica. | `SoundManager`, `SmsReceiver` |
+| **🎵 Efectos de Sonido Interactivos** | 5 sonidos sintetizados (Ajustes, Pulsación de botón, SMS Enviado, SMS Recibido y Fanfarria al crear contacto). | `SoundManager`, `SoundPool`, `res/raw/*.wav` |
+| **🔄 Botón Volver Transparente** | Icono transparente `ic_back.png` a la izquierda en la pantalla de conversación para regresar limpiamente. | `ConversationActivity`, `res/drawable/ic_back.png` |
 
 [⬆️ Volver arriba](#-ft_hangouts--aplicación-nativa-de-contactos-y-mensajería-sms)
 
@@ -64,14 +67,15 @@ El proyecto destaca por su **interfaz de usuario 100% programática en Kotlin**,
 ```mermaid
 graph TD
     subgraph Capa de Presentación / UI
-        MA[MainActivity - Lista de Contactos & Selector Idiomas]
-        CA[ConversationActivity - Chat SMS & Botón Volver]
+        MA[MainActivity - Lista de Contactos & Ajustes Derecha]
+        CA[ConversationActivity - Chat, Volver Izquierda & Ajustes Derecha]
         HA[HangoutsApplication - Lifecycle Tracker & Toast Localizado]
+        SET[SettingsDialogHelper - Ventana Modal Scrollable & 2 Filas Idiomas]
     end
 
-    subgraph Capa de Audio & Receptores
-        SM[SoundManager - Gestor de Sonidos SoundPool]
-        SR[SmsReceiver - Interceptor SMS Entrante]
+    subgraph Capa de Audio, Háptica & Receptores
+        SM[SoundManager - Gestor de Sonidos SoundPool & Opciones]
+        SR[SmsReceiver - Interceptor SMS, Vibración & Sonido]
         SSR[SmsSentReceiver - Confirmación de Envío]
     end
 
@@ -88,18 +92,17 @@ graph TD
         DB[(Base de Datos SQLite: ft_hangouts.db)]
     end
 
+    MA --> SET
+    CA --> SET
+    SET --> SM
+    SET --> LOC
+
     MA --> LOC
     CA --> LOC
     HA --> LOC
     MA --> SM
     CA --> SM
     SR --> SM
-
-    MA --> CR
-    CA --> MR
-    SR --> CR
-    SR --> MR
-    SSR --> MR
 
     CR --> DH
     MR --> DH
@@ -119,40 +122,41 @@ graph TD
 - 📖 [**HOW_TO_RUN.md**](./HOW_TO_RUN.md) — Guía detallada para ejecutar el proyecto desde Android Studio, mediante terminal (CLI) con emuladores y acceso a SQLite con `run-as`.
 - 💡 [**Kotlin.md**](./Kotlin.md) — Guía técnica completa sobre las características de Kotlin 2.3.20 utilizadas (`firstOrNull()`, `?:`, `apply`, `by lazy`, `copy()`, `.use`).
 - 🗄️ [**SQLite.md**](./SQLite.md) — Manual amigable sobre SQLite en Android, explicado con analogías cotidianas, esquemas SQL, transacciones y repositorios.
-- 🤖 [**AndroidFramework.md**](./AndroidFramework.md) — Arquitectura del sistema Android, efectos de sonido (`SoundPool`), soporte multilingüe (10 idiomas), icono PNG vinculado e interfaz programática.
-
-### 📁 Documentación de Subcarpetas y Módulos:
-- 📦 [**app/README.md**](./app/README.md) — Documentación del módulo principal Android y Gradle.
-- 💻 [**app/src/main/java/com/ft_hangouts/README.md**](./app/src/main/java/com/ft_hangouts/README.md) — Documentación del código fuente Java/Kotlin, Actividades y Aplicación.
-  - 🎨 [**app/src/main/java/com/ft_hangouts/Kotlin.md**](./app/src/main/java/com/ft_hangouts/Kotlin.md) — Detalles de implementación UI y Ciclo de vida en el paquete principal.
-- 🗄️ [**app/src/main/java/com/ft_hangouts/data/README.md**](./app/src/main/java/com/ft_hangouts/data/README.md) — Descripción general de la Capa de Datos.
-  - 🛢️ [**app/src/main/java/com/ft_hangouts/data/SQLite.md**](./app/src/main/java/com/ft_hangouts/data/SQLite.md) — Detalle técnico del Helper, Contract y Repositorios.
-- 🧩 [**app/src/main/java/com/ft_hangouts/domain/README.md**](./app/src/main/java/com/ft_hangouts/domain/README.md) — Descripción de la Capa de Dominio.
-  - 📐 [**app/src/main/java/com/ft_hangouts/domain/Kotlin.md**](./app/src/main/java/com/ft_hangouts/domain/Kotlin.md) — Explicación de los Data Classes y Enums de Dominio.
-- 📡 [**app/src/main/java/com/ft_hangouts/receiver/README.md**](./app/src/main/java/com/ft_hangouts/receiver/README.md) — Documentación de Broadcast Receivers e intercepción asíncrona.
+- 🤖 [**AndroidFramework.md**](./AndroidFramework.md) — Arquitectura del sistema Android, panel modal de Ajustes scrollable con 2 filas de idiomas, Modo Noche, respuesta háptica (`Vibrator`), efectos de sonido (`SoundPool`), soporte multilingüe (10 idiomas), icono PNG vinculado e interfaz programática.
 
 [⬆️ Volver arriba](#-ft_hangouts--aplicación-nativa-de-contactos-y-mensajería-sms)
 
 ---
 
-## 5. 🎵 Sistema de Efectos de Sonido
+## 5. ⚙️ Ventana Modal de Ajustes y Modo Noche
+
+El icono **`ic_settings.png`** abre una ventana emergente modal con contenedor `ScrollView` y 2 filas de idiomas con los siguientes controles:
+- **Sonidos**: Activado / Desactivado.
+- **Vibración**: Activada / Desactivada.
+- **Modo de pantalla**: Modo Normal / Modo Noche.
+- **Idiomas**: Selector de 10 idiomas en 2 filas de 5 botones (🇪🇸 ES, 🇬🇧 EN, 🇵🇹 PT, 🇫🇷 FR, 🇩🇪 DE / 🇮🇹 IT, 🇺🇦 UK, 🇰🇷 KO, 🇯🇵 JA, 🇸🇦 AR).
+
+[⬆️ Volver arriba](#-ft_hangouts--aplicación-nativa-de-contactos-y-mensajería-sms)
+
+---
+
+## 6. 🎵 Sistema de Efectos de Sonido y Háptica
 
 `ft_hangouts` incluye un gestor de sonido de baja latencia (`SoundManager`) construido sobre `SoundPool`:
-- **Pulsación de Botón**: `sound_click.wav` (Beep corto de 800 Hz).
+- **Ajustes**: `sound_settings.wav` (Tono característico de engranaje/dial).
+- **Pulsación de Botón**: `sound_click.wav` (Beep corto de 1400 Hz).
 - **Mensaje Enviado**: `sound_sms_sent.wav` (Chime ascendente).
 - **Mensaje Recibido**: `sound_sms_received.wav` (Doble notificación de alerta).
-- **Contacto Creado**: `sound_contact_created.wav` (Fanfarria festiva de 4 notas).
-
-Para más detalles, consulta [AndroidFramework.md](./AndroidFramework.md).
+- **Contacto Creado**: `sound_contact_created.wav` (Fanfarria festiva de 5 notas).
 
 [⬆️ Volver arriba](#-ft_hangouts--aplicación-nativa-de-contactos-y-mensajería-sms)
 
 ---
 
-## 6. 🌐 Motor Multilingüe (10 Idiomas · Español Predeterminado)
+## 7. 🌐 Motor Multilingüe (10 Idiomas · Español Predeterminado)
 
 El idioma predeterminado de la aplicación es el **Español (`es`)**.
-Es intercambiable dinámicamente mediante la barra superior en `MainActivity`:
+Es intercambiable dinámicamente desde el panel emergente de Ajustes:
 - 🇪🇸 **Español (Predeterminado)** (`es`) | 🇬🇧 **English** (`en`) | 🇵🇹 **Português** (`pt`) | 🇫🇷 **Français** (`fr`) | 🇩🇪 **Deutsch** (`de`)
 - 🇮🇹 **Italiano** (`it`) | 🇺🇦 **Українська** (`uk`) | 🇰🇷 **한국어** (`ko`) | 🇯🇵 **日本語** (`ja`) | 🇸🇦 **العربية** (`ar`)
 
@@ -160,12 +164,11 @@ Es intercambiable dinámicamente mediante la barra superior en `MainActivity`:
 
 ---
 
-## 7. 🗄️ Resumen de Base de Datos SQLite
+## 8. 🗄️ Resumen de Base de Datos SQLite
 
 El proyecto utiliza una base de datos SQLite relacional llamada **`ft_hangouts.db`**.
 
 ```sql
--- Tabla de Contactos
 CREATE TABLE contacts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     first_name TEXT NOT NULL,
@@ -178,7 +181,6 @@ CREATE TABLE contacts (
     updated_at INTEGER NOT NULL
 );
 
--- Tabla de Mensajes con Borrado en Cascadas
 CREATE TABLE messages (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     contact_id INTEGER NOT NULL,
@@ -192,33 +194,19 @@ CREATE TABLE messages (
 );
 ```
 
-Para una explicación interactiva con ejemplos cotidianos e instrucciones paso a paso, consulta [SQLite.md](./SQLite.md).
-
 [⬆️ Volver arriba](#-ft_hangouts--aplicación-nativa-de-contactos-y-mensajería-sms)
 
 ---
 
-## 8. ⏱️ Gestión del Ciclo de Vida de la Aplicación
+## 9. ⏱️ Gestión del Ciclo de Vida de la Aplicación
 
 La clase `HangoutsApplication` intercepta los eventos globales de la aplicación mediante `Application.ActivityLifecycleCallbacks`.
 
-```kotlin
-override fun onActivityStopped(activity: Activity) {
-    startedActivities = (startedActivities - 1).coerceAtLeast(0)
-
-    if (startedActivities == 0 && !activity.isChangingConfigurations) {
-        preferences.edit()
-            .putLong(KEY_LAST_BACKGROUND, System.currentTimeMillis())
-            .apply()
-    }
-}
-```
-
 [⬆️ Volver arriba](#-ft_hangouts--aplicación-nativa-de-contactos-y-mensajería-sms)
 
 ---
 
-## 9. 🚀 Compilación y Ejecución Rápida
+## 10. 🚀 Compilación y Ejecución Rápida
 
 ```bash
 # 1. Compilar la aplicación en modo Debug
@@ -231,13 +219,11 @@ override fun onActivityStopped(activity: Activity) {
 adb shell am start -n com.ft_hangouts/.MainActivity
 ```
 
-Para obtener la guía paso a paso sobre cómo ejecutar desde **Android Studio GUI** o **Emulación con comandos de Terminal**, consulta [HOW_TO_RUN.md](./HOW_TO_RUN.md).
-
 [⬆️ Volver arriba](#-ft_hangouts--aplicación-nativa-de-contactos-y-mensajería-sms)
 
 ---
 
-## 10. 📜 Licencia y Agradecimientos
+## 11. 📜 Licencia y Agradecimientos
 
 Este proyecto ha sido desarrollado por estudiantes de **42 Málaga** como parte del plan de estudios de **42 Network**.
 Quedan reservados todos los derechos según los términos académicos de la red 42.
