@@ -78,6 +78,15 @@ class SmsReceiver : BroadcastReceiver() {
                         )
                     )
 
+                    if (isNewContactCreated) {
+                        val updateIntent = Intent(
+                            ACTION_CONTACTS_UPDATED
+                        ).apply {
+                            setPackage(appContext.packageName)
+                        }
+                        appContext.sendBroadcast(updateIntent)
+                    }
+
                     if (SoundManager.isVibrationEnabled(appContext)) {
                         triggerVibration(appContext)
                     }
@@ -160,6 +169,9 @@ class SmsReceiver : BroadcastReceiver() {
     }
 
     companion object {
+        const val ACTION_CONTACTS_UPDATED =
+            "com.ft_hangouts.CONTACTS_UPDATED"
+
         private val executor = Executors.newSingleThreadExecutor()
     }
 }

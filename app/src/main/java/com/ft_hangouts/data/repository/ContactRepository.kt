@@ -21,6 +21,7 @@ class ContactRepository(context: Context) {
             put(DatabaseContract.Contacts.NOTES, contact.notes)
             put(DatabaseContract.Contacts.CREATED_AT, now)
             put(DatabaseContract.Contacts.UPDATED_AT, now)
+            put(DatabaseContract.Contacts.PHOTO_PATH, contact.photoPath)
         }
 
         return helper.writableDatabase.insertOrThrow(
@@ -54,7 +55,8 @@ class ContactRepository(context: Context) {
                         address = cursor.getString(5),
                         notes = cursor.getString(6),
                         createdAt = cursor.getLong(7),
-                        updatedAt = cursor.getLong(8)
+                        updatedAt = cursor.getLong(8),
+                        photoPath = cursor.getString(9)
                     )
                 )
             }
@@ -75,6 +77,7 @@ class ContactRepository(context: Context) {
             put(DatabaseContract.Contacts.EMAIL, contact.email)
             put(DatabaseContract.Contacts.ADDRESS, contact.address)
             put(DatabaseContract.Contacts.NOTES, contact.notes)
+            put(DatabaseContract.Contacts.PHOTO_PATH, contact.photoPath)
             put(
                 DatabaseContract.Contacts.UPDATED_AT,
                 System.currentTimeMillis()

@@ -2,13 +2,17 @@ package com.ft_hangouts
 
 import android.Manifest
 import android.app.Activity
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.app.AlertDialog
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
+import android.net.Uri
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
@@ -23,6 +27,7 @@ import android.widget.TextView
 import android.widget.Toast
 import com.ft_hangouts.data.repository.ContactRepository
 import com.ft_hangouts.domain.model.Contact
+import com.ft_hangouts.receiver.SmsReceiver
 
 class MainActivity : Activity() {
 
@@ -31,6 +36,20 @@ class MainActivity : Activity() {
     private lateinit var contactCount: TextView
     private lateinit var emptyMessage: TextView
     private lateinit var contactsScrollView: ScrollView
+    private var contactUpdatesReceiverRegistered = false
+    private var selectedPhotoUri: Uri? = null
+    private var removeContactPhoto = false
+    private var photoPreview: ImageView? = null
+    private var removePhotoButton: Button? = null
+    private val contactPhotoRequestCode = 4201
+
+    private val contactUpdatesReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == SmsReceiver.ACTION_CONTACTS_UPDATED) {
+                refreshContacts()
+            }
+        }
+    }
 
     private var isNight = false
     private var blue = 0xFF24364B.toInt()
@@ -50,7 +69,7 @@ class MainActivity : Activity() {
         SoundManager.init(this)
 
         isNight = SoundManager.getThemeMode(this) == "NIGHT"
-        blue = if (isNight) 0xFF0F172A.toInt() else 0xFF24364B.toInt()
+        blue = SoundManager.getHeaderColor(this)
         screenBackground = if (isNight) 0xFF121824.toInt() else 0xFFF4F6F8.toInt()
         cardBackground = if (isNight) 0xFF1E293B.toInt() else 0xFFFFFFFF.toInt()
         textColor = if (isNight) 0xFFF8FAFC.toInt() else 0xFF24364B.toInt()
@@ -58,6 +77,58 @@ class MainActivity : Activity() {
 
         createScreen()
         requestSmsPermission()
+    }
+
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?
+    ) {
+        super.onActivityResult(requestCode, resultCode, data)
+        (application as? HangoutsApplication)
+            ?.clearIgnoredBackgroundTransition()
+
+        if (requestCode != contactPhotoRequestCode || resultCode != RESULT_OK) {
+            return
+        }
+
+        val uri = data?.data ?: return
+        val bitmap = ContactPhotoManager(this).loadPhoto(uri, dp(160))
+
+        if (bitmap == null) {
+            Toast.makeText(this, R.string.photo_error, Toast.LENGTH_LONG).show()
+            return
+        }
+
+        selectedPhotoUri = uri
+        removeContactPhoto = false
+        photoPreview?.setImageBitmap(bitmap)
+        removePhotoButton?.visibility = View.VISIBLE
+    }
+
+    override fun onStart() {
+        super.onStart()
+
+        val filter = IntentFilter(SmsReceiver.ACTION_CONTACTS_UPDATED)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(
+                contactUpdatesReceiver,
+                filter,
+                Context.RECEIVER_NOT_EXPORTED
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            registerReceiver(contactUpdatesReceiver, filter)
+        }
+        contactUpdatesReceiverRegistered = true
+    }
+
+    override fun onStop() {
+        if (contactUpdatesReceiverRegistered) {
+            unregisterReceiver(contactUpdatesReceiver)
+            contactUpdatesReceiverRegistered = false
+        }
+        super.onStop()
     }
 
     override fun onResume() {
@@ -155,6 +226,7 @@ class MainActivity : Activity() {
 
         val settingsBtn = ImageView(this).apply {
             setImageResource(R.drawable.ic_settings)
+            setColorFilter(0xFFFFFFFF.toInt())
             scaleType = ImageView.ScaleType.FIT_CENTER
             background = null
             isClickable = true
@@ -213,7 +285,7 @@ class MainActivity : Activity() {
         val addButtonDrawable = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = dp(14).toFloat()
-            setColor(if (isNight) 0xFF3B82F6.toInt() else blue)
+            setColor(blue)
         }
 
         val addButton = Button(this).apply {
@@ -289,8 +361,38 @@ class MainActivity : Activity() {
     private fun createContactRow(contact: Contact): View {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(cardBackground)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(12).toFloat()
+                setColor(cardBackground)
+            }
             setPadding(dp(16), dp(14), dp(16), dp(14))
+        }
+
+        if (contact.photoPath.isNotBlank()) {
+            val bitmap = ContactPhotoManager(this).loadPhoto(
+                contact.photoPath,
+                dp(64)
+            )
+
+            if (bitmap != null) {
+                val photo = ImageView(this).apply {
+                    setImageBitmap(bitmap)
+                    scaleType = ImageView.ScaleType.CENTER_CROP
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.RECTANGLE
+                        cornerRadius = dp(8).toFloat()
+                        setColor(cardBackground)
+                    }
+                    clipToOutline = true
+                }
+                row.addView(
+                    photo,
+                    LinearLayout.LayoutParams(dp(64), dp(64)).apply {
+                        bottomMargin = dp(8)
+                    }
+                )
+            }
         }
 
         val name = TextView(this).apply {
@@ -323,7 +425,7 @@ class MainActivity : Activity() {
         val msgBtnDrawable = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = dp(10).toFloat()
-            setColor(if (isNight) 0xFF3B82F6.toInt() else blue)
+            setColor(blue)
         }
 
         val messagesButton = Button(this).apply {
@@ -390,9 +492,46 @@ class MainActivity : Activity() {
             append("\n${getString(R.string.notes)}: ${contact.notes}")
         }
 
+        val detailsLayout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(8), dp(24), dp(8))
+        }
+
+        if (contact.photoPath.isNotBlank()) {
+            val bitmap = ContactPhotoManager(this).loadPhoto(
+                contact.photoPath,
+                dp(180)
+            )
+
+            if (bitmap != null) {
+                val photo = ImageView(this).apply {
+                    setImageBitmap(bitmap)
+                    scaleType = ImageView.ScaleType.CENTER_CROP
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.RECTANGLE
+                        cornerRadius = dp(8).toFloat()
+                        setColor(cardBackground)
+                    }
+                    clipToOutline = true
+                }
+                detailsLayout.addView(
+                    photo,
+                    LinearLayout.LayoutParams(dp(120), dp(120)).apply {
+                        bottomMargin = dp(12)
+                    }
+                )
+            }
+        }
+
+        detailsLayout.addView(TextView(this).apply {
+            text = details
+            textSize = 16f
+            setTextColor(textColor)
+        })
+
         AlertDialog.Builder(this)
             .setTitle(fullName)
-            .setMessage(details)
+            .setView(detailsLayout)
             .setPositiveButton(R.string.edit_contact) { _, _ ->
                 SoundManager.playClick(this)
                 showContactForm(contact)
@@ -424,6 +563,9 @@ class MainActivity : Activity() {
                     val deleted = repository.delete(contact.id)
 
                     if (deleted > 0) {
+                        runCatching {
+                            ContactPhotoManager(this).deletePhoto(contact.photoPath)
+                        }
                         refreshContacts()
                         Toast.makeText(
                             this,
@@ -483,6 +625,87 @@ class MainActivity : Activity() {
         address.setText(contact?.address.orEmpty())
         notes.setText(contact?.notes.orEmpty())
 
+        selectedPhotoUri = null
+        removeContactPhoto = false
+
+        val photoLabel = TextView(this).apply {
+            text = getString(R.string.contact_photo)
+            textSize = 15f
+            setTextColor(textColor)
+            setPadding(0, dp(12), 0, dp(6))
+        }
+
+        val preview = ImageView(this).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(8).toFloat()
+                setColor(cardBackground)
+            }
+            clipToOutline = true
+        }
+        photoPreview = preview
+
+        contact?.photoPath
+            ?.takeIf { it.isNotBlank() }
+            ?.let { photoPath ->
+                val bitmap = ContactPhotoManager(this).loadPhoto(
+                    photoPath,
+                    dp(160)
+                )
+
+                if (bitmap != null) {
+                    preview.setImageBitmap(bitmap)
+                }
+            }
+
+        val photoButtons = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+        }
+
+        val choosePhotoButton = Button(this).apply {
+            text = getString(R.string.choose_photo)
+            setOnClickListener {
+                SoundManager.playClick(this@MainActivity)
+                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "image/*"
+                }
+                (application as? HangoutsApplication)
+                    ?.ignoreNextBackgroundTransition()
+                startActivityForResult(intent, contactPhotoRequestCode)
+            }
+        }
+
+        val removeButton = Button(this).apply {
+            text = getString(R.string.remove_photo)
+            visibility = if (contact?.photoPath.isNullOrBlank()) {
+                View.GONE
+            } else {
+                View.VISIBLE
+            }
+            setOnClickListener {
+                SoundManager.playClick(this@MainActivity)
+                selectedPhotoUri = null
+                removeContactPhoto = true
+                preview.setImageDrawable(null)
+                visibility = View.GONE
+            }
+        }
+        removePhotoButton = removeButton
+
+        photoButtons.addView(choosePhotoButton)
+        photoButtons.addView(removeButton)
+
+        form.addView(photoLabel)
+        form.addView(
+            preview,
+            LinearLayout.LayoutParams(dp(112), dp(112)).apply {
+                bottomMargin = dp(6)
+            }
+        )
+        form.addView(photoButtons)
+
         form.addView(firstName)
         form.addView(lastName)
         form.addView(phone)
@@ -505,6 +728,13 @@ class MainActivity : Activity() {
             .setPositiveButton(R.string.save, null)
             .create()
 
+        dialog.setOnDismissListener {
+            photoPreview = null
+            removePhotoButton = null
+            selectedPhotoUri = null
+            removeContactPhoto = false
+        }
+
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                 .setOnClickListener {
@@ -521,7 +751,21 @@ class MainActivity : Activity() {
                         return@setOnClickListener
                     }
 
+                    var newlyCopiedPhotoPath = ""
+
                     try {
+                        val photoManager = ContactPhotoManager(this)
+
+                        val photoPath = selectedPhotoUri?.let { uri ->
+                            photoManager.copyPhoto(uri).also {
+                                newlyCopiedPhotoPath = it
+                            }
+                        } ?: if (removeContactPhoto) {
+                            ""
+                        } else {
+                            contact?.photoPath.orEmpty()
+                        }
+
                         val updatedContact = Contact(
                             id = contact?.id ?: 0,
                             firstName = nameValue,
@@ -530,11 +774,19 @@ class MainActivity : Activity() {
                             email = email.text.toString().trim(),
                             address = address.text.toString().trim(),
                             notes = notes.text.toString().trim(),
-                            createdAt = contact?.createdAt ?: 0
+                            createdAt = contact?.createdAt ?: 0,
+                            photoPath = photoPath
                         )
 
                         if (contact == null) {
-                            repository.insert(updatedContact)
+                            val insertedId = repository.insert(updatedContact)
+
+                            if (insertedId <= 0) {
+                                throw IllegalStateException(
+                                    "Contact could not be inserted"
+                                )
+                            }
+
                             SoundManager.playContactCreated(this)
                         } else {
                             val updated = repository.update(updatedContact)
@@ -543,6 +795,17 @@ class MainActivity : Activity() {
                                 throw IllegalStateException(
                                     "Contact could not be updated"
                                 )
+                            }
+                        }
+
+                        val oldPhotoPath = contact?.photoPath.orEmpty()
+                        newlyCopiedPhotoPath = ""
+
+                        if (oldPhotoPath.isNotBlank() &&
+                            oldPhotoPath != photoPath
+                        ) {
+                            runCatching {
+                                photoManager.deletePhoto(oldPhotoPath)
                             }
                         }
 
@@ -558,6 +821,14 @@ class MainActivity : Activity() {
                             Toast.LENGTH_SHORT
                         ).show()
                     } catch (exception: Exception) {
+                        if (newlyCopiedPhotoPath.isNotBlank()) {
+                            runCatching {
+                                ContactPhotoManager(this).deletePhoto(
+                                    newlyCopiedPhotoPath
+                                )
+                            }
+                        }
+
                         Toast.makeText(
                             this,
                             R.string.save_error,

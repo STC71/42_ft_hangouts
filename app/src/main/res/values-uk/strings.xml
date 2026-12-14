@@ -13,6 +13,10 @@
     <string name="email">Електронна пошта</string>
     <string name="address">Адреса</string>
     <string name="notes">Нотатки</string>
+    <string name="contact_photo">Фото контакту</string>
+    <string name="choose_photo">Вибрати фото</string>
+    <string name="remove_photo">Видалити фото</string>
+    <string name="photo_error">Не вдалося завантажити або зберегти вибране фото.</string>
     <string name="cancel">Скасувати</string>
     <string name="save">Зберегти</string>
     <string name="required_fields">Ім\'я та телефон є обов\'язковими.</string>
@@ -55,4 +59,15 @@
     <string name="theme_mode">Режим екрана</string>
     <string name="theme_normal">Звичайний режим</string>
     <string name="theme_night">Нічний режим</string>
+
+    <!-- Header and button color selector -->
+    <string name="header_color">Колір заголовка та кнопок</string>
+    <string name="color_navy">Темно-синій</string>
+    <string name="color_blue">Яскраво-синій</string>
+    <string name="color_teal">Бірюзовий</string>
+    <string name="color_green">Зелений</string>
+    <string name="color_purple">Фіолетовий</string>
+    <string name="color_burgundy">Бордовий</string>
+    <string name="color_terracotta">Теракотовий</string>
+
 </resources>

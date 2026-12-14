@@ -34,7 +34,8 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
                 ${DatabaseContract.Contacts.ADDRESS} TEXT NOT NULL DEFAULT '',
                 ${DatabaseContract.Contacts.NOTES} TEXT NOT NULL DEFAULT '',
                 ${DatabaseContract.Contacts.CREATED_AT} INTEGER NOT NULL,
-                ${DatabaseContract.Contacts.UPDATED_AT} INTEGER NOT NULL
+                ${DatabaseContract.Contacts.UPDATED_AT} INTEGER NOT NULL,
+                ${DatabaseContract.Contacts.PHOTO_PATH} TEXT NOT NULL DEFAULT ''
             )
             """.trimIndent()
         )
@@ -87,8 +88,12 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
         oldVersion: Int,
         newVersion: Int
     ) {
-        throw IllegalStateException(
-            "Database migration required: $oldVersion -> $newVersion"
-        )
+        if (oldVersion < 2 && newVersion >= 2) {
+            db.execSQL(
+                "ALTER TABLE ${DatabaseContract.Contacts.TABLE} " +
+                    "ADD COLUMN ${DatabaseContract.Contacts.PHOTO_PATH} " +
+                    "TEXT NOT NULL DEFAULT ''"
+            )
+        }
     }
 }

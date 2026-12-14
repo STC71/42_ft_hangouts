@@ -12,6 +12,7 @@ import java.util.Locale
 class HangoutsApplication : Application(), Application.ActivityLifecycleCallbacks {
 
     private var startedActivities = 0
+    private var ignoreNextBackgroundTransition = false
 
     private val preferences by lazy {
         getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE)
@@ -27,6 +28,14 @@ class HangoutsApplication : Application(), Application.ActivityLifecycleCallback
         SoundManager.init(this)
     }
 
+    fun ignoreNextBackgroundTransition() {
+        ignoreNextBackgroundTransition = true
+    }
+
+    fun clearIgnoredBackgroundTransition() {
+        ignoreNextBackgroundTransition = false
+    }
+
     override fun onActivityStarted(activity: Activity) {
         if (startedActivities == 0) {
             showLastBackgroundTime()
@@ -39,9 +48,13 @@ class HangoutsApplication : Application(), Application.ActivityLifecycleCallback
         startedActivities = (startedActivities - 1).coerceAtLeast(0)
 
         if (startedActivities == 0 && !activity.isChangingConfigurations) {
-            preferences.edit()
-                .putLong(KEY_LAST_BACKGROUND, System.currentTimeMillis())
-                .apply()
+            if (ignoreNextBackgroundTransition) {
+                ignoreNextBackgroundTransition = false
+            } else {
+                preferences.edit()
+                    .putLong(KEY_LAST_BACKGROUND, System.currentTimeMillis())
+                    .apply()
+            }
         }
     }
 

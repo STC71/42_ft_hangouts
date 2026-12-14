@@ -13,6 +13,10 @@
     <string name="email">البريد الإلكتروني</string>
     <string name="address">العنوان</string>
     <string name="notes">ملاحظات</string>
+    <string name="contact_photo">صورة جهة الاتصال</string>
+    <string name="choose_photo">اختيار صورة</string>
+    <string name="remove_photo">إزالة الصورة</string>
+    <string name="photo_error">تعذر تحميل الصورة المحددة أو حفظها.</string>
     <string name="cancel">إلغاء</string>
     <string name="save">حفظ</string>
     <string name="required_fields">الاسم ورقم الهاتف مطلوبان.</string>
@@ -55,4 +59,15 @@
     <string name="theme_mode">وضع الشاشة</string>
     <string name="theme_normal">الوضع العادي</string>
     <string name="theme_night">الوضع الليل</string>
+
+    <!-- Header and button color selector -->
+    <string name="header_color">لون الرأس والأزرار</string>
+    <string name="color_navy">أزرق كحلي</string>
+    <string name="color_blue">أزرق زاهٍ</string>
+    <string name="color_teal">أزرق مخضر</string>
+    <string name="color_green">أخضر</string>
+    <string name="color_purple">بنفسجي</string>
+    <string name="color_burgundy">خمري</string>
+    <string name="color_terracotta">تيراكوتا</string>
+
 </resources>

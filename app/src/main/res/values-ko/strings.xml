@@ -13,6 +13,10 @@
     <string name="email">이메일</string>
     <string name="address">주소</string>
     <string name="notes">메모</string>
+    <string name="contact_photo">연락처 사진</string>
+    <string name="choose_photo">사진 선택</string>
+    <string name="remove_photo">사진 삭제</string>
+    <string name="photo_error">선택한 사진을 불러오거나 저장할 수 없습니다.</string>
     <string name="cancel">취소</string>
     <string name="save">저장</string>
     <string name="required_fields">이름과 전화번호는 필수 입력 항목입니다.</string>
@@ -55,4 +59,15 @@
     <string name="theme_mode">화면 모드</string>
     <string name="theme_normal">일반 모드</string>
     <string name="theme_night">야간 모드</string>
+
+    <!-- Header and button color selector -->
+    <string name="header_color">헤더 및 버튼 색상</string>
+    <string name="color_navy">네이비</string>
+    <string name="color_blue">선명한 파랑</string>
+    <string name="color_teal">청록색</string>
+    <string name="color_green">초록색</string>
+    <string name="color_purple">보라색</string>
+    <string name="color_burgundy">버건디</string>
+    <string name="color_terracotta">테라코타</string>
+
 </resources>

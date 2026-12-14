@@ -33,6 +33,7 @@ object SettingsDialogHelper {
         val bgColor = if (isNight) 0xFF1E293B.toInt() else 0xFFFFFFFF.toInt()
         val textColor = if (isNight) 0xFFF8FAFC.toInt() else 0xFF24364B.toInt()
         val secTextColor = if (isNight) 0xFF94A3B8.toInt() else 0xFF667085.toInt()
+        val accentColor = SoundManager.getHeaderColor(context)
 
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -66,6 +67,7 @@ object SettingsDialogHelper {
             text = context.getString(R.string.sound_toggle)
             textSize = 15f
             setTextColor(textColor)
+            buttonTintList = android.content.res.ColorStateList.valueOf(accentColor)
             isChecked = SoundManager.isSoundEnabled(context)
             setOnCheckedChangeListener { _, isChecked ->
                 SoundManager.setSoundEnabled(context, isChecked)
@@ -77,6 +79,7 @@ object SettingsDialogHelper {
             text = context.getString(R.string.vibration_toggle)
             textSize = 15f
             setTextColor(textColor)
+            buttonTintList = android.content.res.ColorStateList.valueOf(accentColor)
             isChecked = SoundManager.isVibrationEnabled(context)
             setOnCheckedChangeListener { _, isChecked ->
                 SoundManager.setVibrationEnabled(context, isChecked)
@@ -113,7 +116,8 @@ object SettingsDialogHelper {
             context,
             context.getString(R.string.theme_normal),
             !isNight,
-            isNight
+            isNight,
+            accentColor
         ) {
             if (isNight) {
                 SoundManager.setThemeMode(context, "NORMAL")
@@ -127,7 +131,8 @@ object SettingsDialogHelper {
             context,
             context.getString(R.string.theme_night),
             isNight,
-            isNight
+            isNight,
+            accentColor
         ) {
             if (!isNight) {
                 SoundManager.setThemeMode(context, "NIGHT")
@@ -145,6 +150,22 @@ object SettingsDialogHelper {
         })
         root.addView(themeRow)
 
+        // Header and Action Button Color Selector
+        val colorLabel = TextView(context).apply {
+            text = context.getString(R.string.header_color)
+            textSize = 15f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(secTextColor)
+            setPadding(0, dp(context, 16), 0, dp(context, 8))
+        }
+        root.addView(colorLabel)
+
+        val colorContainer = createColorContainer(activity) {
+            autoReopenSettings = true
+            onThemeOrLangChanged()
+        }
+        root.addView(colorContainer)
+
         // Language Selector Header
         val langLabel = TextView(context).apply {
             text = context.getString(R.string.select_language)
@@ -156,7 +177,7 @@ object SettingsDialogHelper {
         root.addView(langLabel)
 
         // Language Selector Bar (2 rows of 5 languages)
-        val languageContainer = createLanguageContainer(activity, isNight) {
+        val languageContainer = createLanguageContainer(activity, isNight, accentColor) {
             autoReopenSettings = true
             onThemeOrLangChanged()
         }
@@ -170,18 +191,98 @@ object SettingsDialogHelper {
         dialog.show()
     }
 
+    private fun createColorContainer(
+        activity: Activity,
+        onChanged: () -> Unit
+    ): View {
+        val context = activity
+        val colors = listOf(
+            context.getString(R.string.color_navy) to 0xFF24364B.toInt(),
+            context.getString(R.string.color_blue) to 0xFF1D4ED8.toInt(),
+            context.getString(R.string.color_teal) to 0xFF0F766E.toInt(),
+            context.getString(R.string.color_green) to 0xFF166534.toInt(),
+            context.getString(R.string.color_purple) to 0xFF6B21A8.toInt(),
+            context.getString(R.string.color_burgundy) to 0xFF881337.toInt(),
+            context.getString(R.string.color_terracotta) to 0xFF9A3412.toInt()
+        )
+
+        val container = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+
+        for ((label, color) in colors) {
+            val selected = SoundManager.getHeaderColor(context) == color
+
+            val baseCircle = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(color)
+            }
+
+            val drawable = if (selected) {
+                val innerRing = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(0x00000000)
+                    setStroke(dp(context, 2), 0xFFE2E8F0.toInt())
+                }
+                android.graphics.drawable.LayerDrawable(
+                    arrayOf(baseCircle, innerRing)
+                ).apply {
+                    val inset = dp(context, 4)
+                    setLayerInset(1, inset, inset, inset, inset)
+                }
+            } else {
+                baseCircle
+            }
+
+            val colorButton = TextView(context).apply {
+                gravity = Gravity.CENTER
+                background = drawable
+                contentDescription = label
+                isSelected = selected
+                isClickable = true
+                isFocusable = true
+                setOnClickListener {
+                    if (SoundManager.getHeaderColor(context) != color) {
+                        SoundManager.playClick(context)
+                        SoundManager.setHeaderColor(context, color)
+                        onChanged()
+                    }
+                }
+            }
+
+            container.addView(
+                colorButton,
+                LinearLayout.LayoutParams(
+                    dp(context, 28),
+                    dp(context, 28)
+                ).apply {
+                    setMargins(
+                        dp(context, 3),
+                        dp(context, 5),
+                        dp(context, 3),
+                        dp(context, 5)
+                    )
+                }
+            )
+        }
+
+        return container
+    }
+
     private fun createThemeButton(
         context: Context,
         label: String,
         isSelected: Boolean,
         isNight: Boolean,
+        accentColor: Int,
         onClick: () -> Unit
     ): Button {
         val bg = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = dp(context, 12).toFloat()
             setColor(
-                if (isSelected) (if (isNight) 0xFF3B82F6.toInt() else 0xFF24364B.toInt())
+                if (isSelected) accentColor
                 else (if (isNight) 0xFF0F172A.toInt() else 0xFFF1F5F9.toInt())
             )
         }
@@ -204,6 +305,7 @@ object SettingsDialogHelper {
     private fun createLanguageContainer(
         activity: Activity,
         isNight: Boolean,
+        accentColor: Int,
         onChanged: () -> Unit
     ): View {
         val context = activity
@@ -226,8 +328,8 @@ object SettingsDialogHelper {
             setBackgroundColor(if (isNight) 0xFF0F172A.toInt() else 0xFFE2E8F0.toInt())
         }
 
-        val row1 = createLanguageRow(activity, languages.take(5), isNight, onChanged)
-        val row2 = createLanguageRow(activity, languages.drop(5), isNight, onChanged)
+        val row1 = createLanguageRow(activity, languages.take(5), isNight, accentColor, onChanged)
+        val row2 = createLanguageRow(activity, languages.drop(5), isNight, accentColor, onChanged)
 
         container.addView(row1)
         container.addView(row2, LinearLayout.LayoutParams(
@@ -244,6 +346,7 @@ object SettingsDialogHelper {
         activity: Activity,
         langSubset: List<Pair<String, String>>,
         isNight: Boolean,
+        accentColor: Int,
         onChanged: () -> Unit
     ): View {
         val context = activity
@@ -260,7 +363,7 @@ object SettingsDialogHelper {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = dp(context, 10).toFloat()
                 setColor(
-                    if (isSelected) (if (isNight) 0xFF3B82F6.toInt() else 0xFF24364B.toInt())
+                    if (isSelected) accentColor
                     else (if (isNight) 0xFF1E293B.toInt() else 0xFFFFFFFF.toInt())
                 )
             }

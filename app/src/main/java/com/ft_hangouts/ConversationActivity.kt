@@ -3,8 +3,10 @@ package com.ft_hangouts
 import android.Manifest
 import android.app.Activity
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -44,6 +46,18 @@ class ConversationActivity : Activity() {
     private var textColor = 0xFF202124.toInt()
     private var subTextColor = 0xFF667085.toInt()
 
+    private var smsStatusReceiverRegistered = false
+
+    private val smsStatusReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == SmsSentReceiver.ACTION_SMS_STATUS_UPDATED &&
+                ::messagesLayout.isInitialized
+            ) {
+                refreshMessages()
+            }
+        }
+    }
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LocaleHelper.applyLocale(newBase))
     }
@@ -62,7 +76,7 @@ class ConversationActivity : Activity() {
 
         isNight = SoundManager.getThemeMode(this) == "NIGHT"
         screenBackground = if (isNight) 0xFF121824.toInt() else 0xFFF4F6F8.toInt()
-        headerBlue = if (isNight) 0xFF0F172A.toInt() else 0xFF24364B.toInt()
+        headerBlue = SoundManager.getHeaderColor(this)
         incomingBubbleColor = if (isNight) 0xFF1E293B.toInt() else 0xFFFFFFFF.toInt()
         outgoingBubbleColor = if (isNight) 0xFF1E3A8A.toInt() else 0xFFDCEBFA.toInt()
         textColor = if (isNight) 0xFFF8FAFC.toInt() else 0xFF202124.toInt()
@@ -70,6 +84,32 @@ class ConversationActivity : Activity() {
 
         createConversationScreen()
         refreshMessages()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (!smsStatusReceiverRegistered) {
+            val filter = IntentFilter(SmsSentReceiver.ACTION_SMS_STATUS_UPDATED)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(
+                    smsStatusReceiver,
+                    filter,
+                    Context.RECEIVER_NOT_EXPORTED
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                registerReceiver(smsStatusReceiver, filter)
+            }
+            smsStatusReceiverRegistered = true
+        }
+    }
+
+    override fun onStop() {
+        if (smsStatusReceiverRegistered) {
+            unregisterReceiver(smsStatusReceiver)
+            smsStatusReceiverRegistered = false
+        }
+        super.onStop()
     }
 
     override fun onResume() {
@@ -95,6 +135,7 @@ class ConversationActivity : Activity() {
 
         val backButton = ImageView(this).apply {
             setImageResource(R.drawable.ic_back)
+            setColorFilter(0xFFFFFFFF.toInt())
             scaleType = ImageView.ScaleType.FIT_CENTER
             background = null
             isClickable = true
@@ -125,6 +166,7 @@ class ConversationActivity : Activity() {
 
         val settingsBtn = ImageView(this).apply {
             setImageResource(R.drawable.ic_settings)
+            setColorFilter(0xFFFFFFFF.toInt())
             scaleType = ImageView.ScaleType.FIT_CENTER
             background = null
             isClickable = true
@@ -199,7 +241,7 @@ class ConversationActivity : Activity() {
         val sendBtnDrawable = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = dp(12).toFloat()
-            setColor(if (isNight) 0xFF3B82F6.toInt() else 0xFF24364B.toInt())
+            setColor(headerBlue)
         }
 
         val sendButton = Button(this).apply {

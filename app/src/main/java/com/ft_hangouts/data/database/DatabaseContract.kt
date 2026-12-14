@@ -3,7 +3,7 @@ package com.ft_hangouts.data.database
 object DatabaseContract {
 
     const val DATABASE_NAME = "ft_hangouts.db"
-    const val DATABASE_VERSION = 1
+    const val DATABASE_VERSION = 2
 
     object Contacts {
         const val TABLE = "contacts"
@@ -17,6 +17,7 @@ object DatabaseContract {
         const val NOTES = "notes"
         const val CREATED_AT = "created_at"
         const val UPDATED_AT = "updated_at"
+        const val PHOTO_PATH = "photo_path"
     }
 
     object Messages {

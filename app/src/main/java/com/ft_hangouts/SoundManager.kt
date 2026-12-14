@@ -10,6 +10,8 @@ object SoundManager {
     private const val KEY_SOUND_ENABLED = "sound_enabled"
     private const val KEY_VIBRATION_ENABLED = "vibration_enabled"
     const val KEY_THEME_MODE = "theme_mode"
+    private const val KEY_HEADER_COLOR = "header_color"
+    private const val DEFAULT_HEADER_COLOR = 0xFF24364B.toInt()
 
     private var soundPool: SoundPool? = null
     private var soundClickId: Int = 0
@@ -47,6 +49,16 @@ object SoundManager {
     fun setThemeMode(context: Context, mode: String) {
         val prefs = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
         prefs.edit().putString(KEY_THEME_MODE, mode).apply()
+    }
+
+    fun getHeaderColor(context: Context): Int {
+        val prefs = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+        return prefs.getInt(KEY_HEADER_COLOR, DEFAULT_HEADER_COLOR)
+    }
+
+    fun setHeaderColor(context: Context, color: Int) {
+        val prefs = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putInt(KEY_HEADER_COLOR, color).apply()
     }
 
     fun init(context: Context) {

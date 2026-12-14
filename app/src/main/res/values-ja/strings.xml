@@ -13,6 +13,10 @@
     <string name="email">メールアドレス</string>
     <string name="address">住所</string>
     <string name="notes">メモ</string>
+    <string name="contact_photo">連絡先の写真</string>
+    <string name="choose_photo">写真を選択</string>
+    <string name="remove_photo">写真を削除</string>
+    <string name="photo_error">選択した写真を読み込むか保存できませんでした。</string>
     <string name="cancel">キャンセル</string>
     <string name="save">保存</string>
     <string name="required_fields">名と電話番号は必須です。</string>
@@ -55,4 +59,15 @@
     <string name="theme_mode">画面モード</string>
     <string name="theme_normal">通常モード</string>
     <string name="theme_night">ダークモード</string>
+
+    <!-- Header and button color selector -->
+    <string name="header_color">ヘッダーとボタンの色</string>
+    <string name="color_navy">ネイビー</string>
+    <string name="color_blue">ロイヤルブルー</string>
+    <string name="color_teal">青緑</string>
+    <string name="color_green">緑</string>
+    <string name="color_purple">紫</string>
+    <string name="color_burgundy">バーガンディ</string>
+    <string name="color_terracotta">テラコッタ</string>
+
 </resources>

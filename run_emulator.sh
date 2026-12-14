@@ -20,6 +20,9 @@
 #   - No elimina las instantáneas.
 #   - No reinicia Android Studio.
 #   - Reutiliza un emulador que ya esté en marcha, siempre que sea posible.
+#
+# Autor: sternero - 42 Málaga - Diciembre 2026
+#
 ###############################################################################
 
 set -Eeuo pipefail

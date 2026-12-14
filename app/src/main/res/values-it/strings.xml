@@ -13,6 +13,10 @@
     <string name="email">E-mail</string>
     <string name="address">Indirizzo</string>
     <string name="notes">Note</string>
+    <string name="contact_photo">Foto del contatto</string>
+    <string name="choose_photo">Scegli foto</string>
+    <string name="remove_photo">Rimuovi foto</string>
+    <string name="photo_error">Impossibile caricare o salvare la foto selezionata.</string>
     <string name="cancel">Annulla</string>
     <string name="save">Salva</string>
     <string name="required_fields">Nome e telefono sono obbligatori.</string>
@@ -55,4 +59,15 @@
     <string name="theme_mode">Modalità schermo</string>
     <string name="theme_normal">Modalità Normale</string>
     <string name="theme_night">Modalità Notte</string>
+
+    <!-- Header and button color selector -->
+    <string name="header_color">Colore dell\'intestazione e dei pulsanti</string>
+    <string name="color_navy">Blu navy</string>
+    <string name="color_blue">Blu intenso</string>
+    <string name="color_teal">Verde petrolio</string>
+    <string name="color_green">Verde</string>
+    <string name="color_purple">Viola</string>
+    <string name="color_burgundy">Borgogna</string>
+    <string name="color_terracotta">Terracotta</string>
+
 </resources>

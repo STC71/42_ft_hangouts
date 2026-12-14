@@ -15,6 +15,9 @@
 #   - Smartphone Android físico conectado por USB.
 #   - Opciones de desarrollador y Depuración por USB activadas en el móvil.
 #   - SDK de Android y utilidades de plataforma (ADB) instalados.
+#
+# Autor: sternero - 42 Málaga - Diciembre 2026
+#
 ###############################################################################
 
 set -Eeuo pipefail
