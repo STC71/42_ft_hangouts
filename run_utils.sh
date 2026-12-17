@@ -418,6 +418,39 @@ action_physical_install() {
         launch_on_serial "$PHYSICAL_SERIAL"
 }
 
+# Recursos gráficos protegidos: nunca se transfieren al emulador.
+is_protected_image() {
+    local filename="${1##*/}"
+    filename="${filename,,}"
+
+    case "$filename" in
+        llamada.png|editar.png|borrar.png|salida.png|\
+        ajustes.png|volver.png|iconos_varios.png|\
+        icono_42_ft.jpg|app-icon-for-android.jpg|\
+        icono.gif|icono.jpg)
+            return 0
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+}
+
+# Devuelve imágenes compatibles de imgs/, excluyendo recursos protegidos.
+find_transferable_images() {
+    local file
+
+    while IFS= read -r -d '' file; do
+        is_protected_image "$file" && continue
+        printf '%s\0' "$file"
+    done < <(
+        find "$PROJECT_DIR/imgs" -maxdepth 1 -type f \
+            \( -iname '*.png' -o -iname '*.jpg' \
+            -o -iname '*.jpeg' -o -iname '*.webp' \) \
+            -print0 | sort -z
+    )
+}
+
 action_push_image() {
     local -a images=()
     local i choice selected remote file
@@ -436,12 +469,7 @@ action_push_image() {
 
     while IFS= read -r -d '' file; do
         images+=("$file")
-    done < <(
-        find "$PROJECT_DIR/imgs" -maxdepth 1 -type f \
-            \( -iname '*.png' -o -iname '*.jpg' \
-            -o -iname '*.jpeg' -o -iname '*.webp' \) \
-            -print0 | sort -z
-    )
+    done < <(find_transferable_images)
 
     ((${#images[@]} > 0)) || {
         echo "[INFO] No hay imágenes compatibles."
@@ -465,8 +493,78 @@ action_push_image() {
         "$PHOTO_REMOTE_DIR" || return 1
     "$ADB" -s "$EMULATOR_SERIAL" push "$selected" "$remote" || return 1
 
+    "$ADB" -s "$EMULATOR_SERIAL" shell am broadcast \
+        -a android.intent.action.MEDIA_SCANNER_SCAN_FILE \
+        -d "file://$remote" >/dev/null || {
+            echo "[AVISO] No se pudo actualizar el índice multimedia."
+        }
+
     echo "[OK] Imagen copiada: $remote"
     echo "Abre Hangouts > editar contacto > elegir fotografía."
+}
+
+action_restore_all_images() {
+    local -a images=()
+    local file remote count=0
+
+    instructions "RECUPERAR TODAS LAS IMÁGENES DE imgs/" \
+        "Transferirá las imágenes PNG, JPG, JPEG y WEBP permitidas." \
+        "Excluirá los iconos y recursos gráficos protegidos." \
+        "No borrará archivos del emulador ni modificará la aplicación." || return 0
+
+    ensure_emulator || return 1
+
+    [[ -d "$PROJECT_DIR/imgs" ]] || {
+        echo "[ERROR] No existe imgs/."
+        return 1
+    }
+
+    while IFS= read -r -d '' file; do
+        images+=("$file")
+    done < <(find_transferable_images)
+
+    ((${#images[@]} > 0)) || {
+        echo "[INFO] No hay imágenes transferibles."
+        return 1
+    }
+
+    echo "Imágenes que se transferirán: ${#images[@]}"
+    printf '  - %s\n' "${images[@]##*/}"
+
+    echo
+    echo "Recursos protegidos: no se transferirán."
+    echo "Destino: $PHOTO_REMOTE_DIR"
+
+    confirm_action || return 0
+
+    "$ADB" -s "$EMULATOR_SERIAL" shell mkdir -p \
+        "$PHOTO_REMOTE_DIR" || return 1
+
+    for file in "${images[@]}"; do
+        remote="$PHOTO_REMOTE_DIR/$(basename "$file")"
+
+        echo
+        echo "[INFO] Copiando $(basename "$file")..."
+
+        "$ADB" -s "$EMULATOR_SERIAL" push "$file" "$remote" || {
+            echo "[ERROR] Transferencia interrumpida."
+            echo "[INFO] Imágenes copiadas correctamente: $count"
+            return 1
+        }
+
+        "$ADB" -s "$EMULATOR_SERIAL" shell am broadcast \
+            -a android.intent.action.MEDIA_SCANNER_SCAN_FILE \
+            -d "file://$remote" >/dev/null || {
+                echo "[AVISO] No se pudo actualizar el índice de esta imagen."
+            }
+
+        ((count += 1))
+    done
+
+    echo
+    echo "[OK] Imágenes transferidas: $count"
+    echo "Abre el selector y busca Pictures/ft_hangouts_test."
+    echo "Las fotografías asociadas a los contactos no se han modificado."
 }
 
 action_logcat() {
@@ -983,7 +1081,9 @@ EMULADOR
   Simula SMS con un remitente conocido y otro desconocido.
 
 FOTOGRAFÍAS
-  Copia imágenes desde imgs/ y selecciónalas desde la aplicación.
+  Copia una imagen o recupera todas las imágenes permitidas de imgs/.
+  Los iconos y recursos gráficos protegidos nunca se transfieren.
+  Las imágenes se guardan en Pictures/ft_hangouts_test.
   Comprueba persistencia después de cerrar y abrir la app.
 
 PRUEBAS
@@ -1029,6 +1129,7 @@ main_menu() {
   14) Probar HOME / regreso
   15) Diagnóstico SQLite
   16) Listar dispositivos ADB
+  21) Recuperar todas las imágenes permitidas de imgs/
 
   E) PUBLICACIÓN
   17) Comprobación previa a evaluación
@@ -1065,6 +1166,7 @@ MENU
             18) action_sync ;;
             19) action_diagnostics ;;
             20) action_help ;;
+            21) action_restore_all_images ;;
             0) echo "Hasta pronto."; exit 0 ;;
             *) echo "[ERROR] Opción no válida." ;;
         esac

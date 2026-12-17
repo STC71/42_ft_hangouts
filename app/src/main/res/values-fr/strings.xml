@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">ft_hangouts</string>
     <string name="welcome_message">ft_hangouts\n\nProjet natif Android\n\n42 Málaga</string>
@@ -26,7 +26,7 @@
     <string name="delete_contact">Supprimer le contact</string>
     <string name="close">Fermer</string>
     <string name="confirm_delete_title">Supprimer le contact</string>
-    <string name="confirm_delete_message">Voulez-vous vraiment supprimer %1$s ?</string>
+    <string name="confirm_delete_message">Voulez-vous vraiment supprimer %1$s ? Tous les messages associés à ce contact seront également supprimés. Cette action est irréversible.</string>
     <string name="contact_updated">Contact mis à jour avec succès.</string>
     <string name="contact_deleted">Contact supprimé avec succès.</string>
     <string name="operation_error">Impossible d\'effectuer l\'opération.</string>
@@ -60,7 +60,7 @@
     <string name="theme_normal">Mode Normal</string>
     <string name="theme_night">Mode Nuit</string>
 
-    <!-- Header and button color selector -->
+    
     <string name="header_color">Couleur de l\'en-tête et des boutons</string>
     <string name="color_navy">Bleu marine</string>
     <string name="color_blue">Bleu vif</string>
@@ -70,4 +70,15 @@
     <string name="color_burgundy">Bordeaux</string>
     <string name="color_terracotta">Terre cuite</string>
 
-</resources>
+    <string name="call_contact">Appeler</string>
+    <string name="call_permission_title">Autorisation d’appel</string>
+    <string name="call_permission_message">ft_hangouts a besoin de l’autorisation pour appeler ce contact.</string>
+    <string name="call_permission_continue">Continuer</string>
+    <string name="call_permission_denied">Autorisation d’appel refusée.</string>
+    <string name="call_unavailable">Aucune application téléphonique disponible.</string>
+    <string name="call_invalid_number">Ce contact ne possède pas de numéro de téléphone valide.</string>
+
+    <string name="exit_app_title">Quitter ft_hangouts ?</string>
+    <string name="exit_app_message">Voulez-vous vraiment quitter l’application ?</string>
+    <string name="exit_app">Quitter</string>
+<string name="welcome_start">DÉMARRER</string></resources>

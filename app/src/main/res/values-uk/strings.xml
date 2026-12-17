@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">ft_hangouts</string>
     <string name="welcome_message">ft_hangouts\n\nНативний проект Android\n\n42 Málaga</string>
@@ -26,7 +26,7 @@
     <string name="delete_contact">Видалити контакт</string>
     <string name="close">Закрити</string>
     <string name="confirm_delete_title">Видалити контакт</string>
-    <string name="confirm_delete_message">Ви дійсно бажаєте видалити %1$s?</string>
+    <string name="confirm_delete_message">Ви дійсно бажаєте видалити %1$s? Усі повідомлення, пов’язані з цим контактом, також буде видалено. Цю дію неможливо скасувати.</string>
     <string name="contact_updated">Контакт успішно оновлено.</string>
     <string name="contact_deleted">Контакт успішно видалено.</string>
     <string name="operation_error">Не вдалося виконати операцію.</string>
@@ -60,7 +60,7 @@
     <string name="theme_normal">Звичайний режим</string>
     <string name="theme_night">Нічний режим</string>
 
-    <!-- Header and button color selector -->
+    
     <string name="header_color">Колір заголовка та кнопок</string>
     <string name="color_navy">Темно-синій</string>
     <string name="color_blue">Яскраво-синій</string>
@@ -70,4 +70,15 @@
     <string name="color_burgundy">Бордовий</string>
     <string name="color_terracotta">Теракотовий</string>
 
-</resources>
+    <string name="call_contact">Зателефонувати</string>
+    <string name="call_permission_title">Дозвіл на дзвінки</string>
+    <string name="call_permission_message">ft_hangouts потрібен дозвіл, щоб зателефонувати цьому контакту.</string>
+    <string name="call_permission_continue">Продовжити</string>
+    <string name="call_permission_denied">Дозвіл на дзвінки відхилено.</string>
+    <string name="call_unavailable">Телефонний застосунок недоступний.</string>
+    <string name="call_invalid_number">У цього контакту неправильний номер телефону.</string>
+
+    <string name="exit_app_title">Вийти з ft_hangouts?</string>
+    <string name="exit_app_message">Ви дійсно бажаєте вийти із застосунку?</string>
+    <string name="exit_app">Вийти</string>
+<string name="welcome_start">ПОЧАТИ</string></resources>

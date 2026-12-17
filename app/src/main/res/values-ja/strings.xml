@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">ft_hangouts</string>
     <string name="welcome_message">ft_hangouts\n\nAndroidネイティブプロジェクト\n\n42 Málaga</string>
@@ -26,7 +26,7 @@
     <string name="delete_contact">連絡先を削除</string>
     <string name="close">閉じる</string>
     <string name="confirm_delete_title">連絡先の削除</string>
-    <string name="confirm_delete_message">%1$s を本当に削除しますか？</string>
+    <string name="confirm_delete_message">%1$s を本当に削除しますか？この連絡先に関連付けられたすべてのメッセージも削除されます。この操作は元に戻せません。</string>
     <string name="contact_updated">連絡先を更新しました。</string>
     <string name="contact_deleted">連絡先を削除しました。</string>
     <string name="operation_error">処理を完了できませんでした。</string>
@@ -60,7 +60,7 @@
     <string name="theme_normal">通常モード</string>
     <string name="theme_night">ダークモード</string>
 
-    <!-- Header and button color selector -->
+    
     <string name="header_color">ヘッダーとボタンの色</string>
     <string name="color_navy">ネイビー</string>
     <string name="color_blue">ロイヤルブルー</string>
@@ -70,4 +70,15 @@
     <string name="color_burgundy">バーガンディ</string>
     <string name="color_terracotta">テラコッタ</string>
 
-</resources>
+    <string name="call_contact">電話する</string>
+    <string name="call_permission_title">通話の権限</string>
+    <string name="call_permission_message">ft_hangouts がこの連絡先に電話をかけるには権限が必要です。</string>
+    <string name="call_permission_continue">続行</string>
+    <string name="call_permission_denied">通話の権限が拒否されました。</string>
+    <string name="call_unavailable">電話アプリを利用できません。</string>
+    <string name="call_invalid_number">この連絡先の電話番号は無効です。</string>
+
+    <string name="exit_app_title">ft_hangouts を終了しますか？</string>
+    <string name="exit_app_message">アプリケーションを終了してもよろしいですか？</string>
+    <string name="exit_app">終了</string>
+<string name="welcome_start">スタート</string></resources>

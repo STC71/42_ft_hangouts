@@ -3,6 +3,7 @@ package com.ft_hangouts
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.SoundPool
+import android.media.MediaPlayer
 
 object SoundManager {
 
@@ -114,5 +115,67 @@ object SoundManager {
         if (!isSoundEnabled(context)) return
         init(context)
         soundPool?.play(soundSettingsId, 1.0f, 1.0f, 1, 0, 1.0f)
+    }
+
+    fun playAppStart(context: Context, onComplete: () -> Unit = {}) {
+        playMelody(context, R.raw.sound_app_start, onComplete)
+    }
+
+    fun playWelcomeStart(context: Context, onComplete: () -> Unit) {
+        playMelody(context, R.raw.sound_welcome_start, onComplete)
+    }
+
+    private fun playMelody(
+        context: Context,
+        resourceId: Int,
+        onComplete: () -> Unit
+    ) {
+        if (!isSoundEnabled(context)) {
+            onComplete()
+            return
+        }
+
+        val player = try {
+            MediaPlayer.create(context.applicationContext, resourceId)
+        } catch (_: RuntimeException) {
+            null
+        }
+
+        if (player == null) {
+            onComplete()
+            return
+        }
+
+        var completed = false
+
+        fun finishPlayback() {
+            if (completed) return
+            completed = true
+
+            try {
+                player.release()
+            } catch (_: RuntimeException) {
+                // El reproductor puede haberse liberado previamente.
+            }
+
+            onComplete()
+        }
+
+        player.setVolume(1.0f, 1.0f)
+
+        player.setOnCompletionListener {
+            finishPlayback()
+        }
+
+        player.setOnErrorListener { _, _, _ ->
+            finishPlayback()
+            true
+        }
+
+        try {
+            player.start()
+        } catch (_: RuntimeException) {
+            finishPlayback()
+        }
     }
 }

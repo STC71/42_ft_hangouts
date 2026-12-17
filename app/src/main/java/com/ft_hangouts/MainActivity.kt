@@ -4,11 +4,13 @@ import android.Manifest
 import android.app.Activity
 import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.res.Configuration
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.app.AlertDialog
 import android.graphics.Typeface
+import android.graphics.Paint
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
@@ -16,6 +18,7 @@ import android.net.Uri
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowInsets
 import android.widget.Button
 import android.widget.EditText
@@ -39,13 +42,17 @@ class MainActivity : Activity() {
     private var contactUpdatesReceiverRegistered = false
     private var selectedPhotoUri: Uri? = null
     private var removeContactPhoto = false
+    private var pendingCallPhone = ""
     private var photoPreview: ImageView? = null
     private var removePhotoButton: Button? = null
     private val contactPhotoRequestCode = 4201
+    private var showingWelcome = true
 
     private val contactUpdatesReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action == SmsReceiver.ACTION_CONTACTS_UPDATED) {
+            if (intent.action == SmsReceiver.ACTION_CONTACTS_UPDATED &&
+                !showingWelcome
+            ) {
                 refreshContacts()
             }
         }
@@ -75,8 +82,34 @@ class MainActivity : Activity() {
         textColor = if (isNight) 0xFFF8FAFC.toInt() else 0xFF24364B.toInt()
         gray = if (isNight) 0xFF94A3B8.toInt() else 0xFF667085.toInt()
 
-        createScreen()
-        requestSmsPermission()
+        showingWelcome = savedInstanceState?.getBoolean(
+            STATE_SHOWING_WELCOME, true
+        ) ?: true
+
+        if (showingWelcome) {
+            showWelcomeScreen()
+        } else {
+            createScreen()
+            requestSmsPermission()
+        }
+
+        if (savedInstanceState == null && showingWelcome) {
+            SoundManager.playAppStart(this)
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean(STATE_SHOWING_WELCOME, showingWelcome)
+        super.onSaveInstanceState(outState)
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        if (!showingWelcome) {
+            showWelcomeScreen()
+        } else {
+            super.onBackPressed()
+        }
     }
 
     override fun onActivityResult(
@@ -133,7 +166,9 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        refreshContacts()
+        if (!showingWelcome && ::contactList.isInitialized) {
+            refreshContacts()
+        }
         SettingsDialogHelper.checkAndReopenIfNeeded(this) { recreate() }
     }
 
@@ -186,6 +221,24 @@ class MainActivity : Activity() {
             grantResults
         )
 
+        if (requestCode == CALL_PERMISSION_REQUEST) {
+            val granted = grantResults.firstOrNull() ==
+                PackageManager.PERMISSION_GRANTED
+            val phone = pendingCallPhone
+            pendingCallPhone = ""
+
+            if (granted && phone.isNotBlank()) {
+                startPhoneCall(phone)
+            } else {
+                Toast.makeText(
+                    this,
+                    R.string.call_permission_denied,
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+            return
+        }
+
         if (requestCode == SMS_PERMISSION_REQUEST &&
             grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED
         ) {
@@ -195,6 +248,200 @@ class MainActivity : Activity() {
                 Toast.LENGTH_SHORT
             ).show()
         }
+    }
+
+    private fun showWelcomeScreen() {
+        showingWelcome = true
+
+        val isLandscape =
+            resources.configuration.orientation ==
+                Configuration.ORIENTATION_LANDSCAPE
+
+        val scrollView = ScrollView(this).apply {
+            isFillViewport = true
+            setBackgroundColor(blue)
+            overScrollMode = View.OVER_SCROLL_NEVER
+        }
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(
+                dp(if (isLandscape) 28 else 24),
+                dp(20),
+                dp(if (isLandscape) 28 else 24),
+                dp(20)
+            )
+            setBackgroundColor(blue)
+        }
+
+        fun createLogo(
+            resource: Int,
+            description: String,
+            width: Int,
+            height: Int
+        ): ImageView {
+            return ImageView(this).apply {
+                setImageResource(resource)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                contentDescription = description
+                adjustViewBounds = true
+                layoutParams = LinearLayout.LayoutParams(
+                    dp(width),
+                    dp(height)
+                )
+            }
+        }
+
+        val appLogo = createLogo(
+            R.drawable.welcome_app_logo,
+            getString(R.string.app_name),
+            if (isLandscape) 126 else 164,
+            if (isLandscape) 126 else 164
+        )
+
+        val academyLogo = createLogo(
+            R.drawable.welcome_42_logo,
+            "42 Málaga",
+            if (isLandscape) 184 else 176,
+            if (isLandscape) 81 else 77
+        )
+
+        if (isLandscape) {
+            val logosRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+            }
+
+            logosRow.addView(
+                appLogo,
+                LinearLayout.LayoutParams(dp(126), dp(126)).apply {
+                    marginEnd = dp(22)
+                }
+            )
+
+            logosRow.addView(
+                academyLogo,
+                LinearLayout.LayoutParams(dp(184), dp(81)).apply {
+                    marginStart = dp(22)
+                }
+            )
+
+            root.addView(
+                logosRow,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+            )
+        } else {
+            root.addView(
+                appLogo,
+                LinearLayout.LayoutParams(dp(164), dp(164))
+            )
+
+            val title = TextView(this).apply {
+                text = getString(R.string.app_name)
+                textSize = 29f
+                setTextColor(white)
+                setTypeface(null, Typeface.BOLD)
+                gravity = Gravity.CENTER
+            }
+
+            root.addView(
+                title,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    topMargin = dp(8)
+                }
+            )
+        }
+
+        val attribution = TextView(this).apply {
+            text = "sternero  ·  Diciembre 2026"
+            textSize = 12f
+            setTextColor(white)
+            gravity = Gravity.CENTER
+        }
+
+        root.addView(
+            attribution,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = dp(if (isLandscape) 20 else 14)
+            }
+        )
+
+        if (!isLandscape) {
+            root.addView(
+                academyLogo,
+                LinearLayout.LayoutParams(dp(176), dp(77)).apply {
+                    topMargin = dp(22)
+                }
+            )
+        }
+
+        val startButton = Button(this).apply {
+            text = getString(R.string.welcome_start)
+            textSize = 15f
+            setTypeface(null, Typeface.BOLD)
+            setAllCaps(false)
+            setTextColor(blue)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(14).toFloat()
+                setColor(0xFFFFFFFF.toInt())
+            }
+            setPadding(dp(28), dp(8), dp(28), dp(8))
+            minWidth = 0
+            minHeight = 0
+            minimumWidth = 0
+            minimumHeight = 0
+            stateListAnimator = null
+
+            setOnClickListener {
+                isEnabled = false
+
+                SoundManager.playWelcomeStart(this@MainActivity) {
+                    runOnUiThread {
+                        if (!isFinishing && !isDestroyed && showingWelcome) {
+                            openConsole()
+                        }
+                    }
+                }
+            }
+        }
+
+        root.addView(
+            startButton,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                dp(48)
+            ).apply {
+                topMargin = dp(if (isLandscape) 18 else 28)
+            }
+        )
+
+        scrollView.addView(
+            root,
+            ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        )
+
+        setContentView(scrollView)
+    }
+
+    private fun openConsole() {
+        showingWelcome = false
+        createScreen()
+        requestSmsPermission()
+        refreshContacts()
     }
 
     private fun createScreen() {
@@ -240,12 +487,38 @@ class MainActivity : Activity() {
             }
         }
 
+        val exitBtn = ImageView(this).apply {
+            setImageResource(R.drawable.ic_exit)
+            setColorFilter(0xFFFFFFFF.toInt())
+            contentDescription = getString(R.string.exit_app)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            background = null
+            isClickable = true
+            isFocusable = true
+            setPadding(dp(4), dp(4), dp(4), dp(4))
+            layoutParams = LinearLayout.LayoutParams(dp(36), dp(36)).apply {
+                marginStart = dp(8)
+            }
+            setOnClickListener {
+                SoundManager.playClick(this@MainActivity)
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle(R.string.exit_app_title)
+                    .setMessage(R.string.exit_app_message)
+                    .setNegativeButton(R.string.cancel, null)
+                    .setPositiveButton(R.string.exit_app) { _, _ ->
+                        finish()
+                    }
+                    .show()
+            }
+        }
+
         headerContainer.addView(appIcon)
         headerContainer.addView(
             headerText,
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         )
         headerContainer.addView(settingsBtn)
+        headerContainer.addView(exitBtn)
 
         headerContainer.setOnApplyWindowInsetsListener { view, insets ->
             val statusBarHeight = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -292,9 +565,10 @@ class MainActivity : Activity() {
             text = getString(R.string.add_contact)
             textSize = 15f
             setTypeface(null, Typeface.BOLD)
+            setAllCaps(false)
             setTextColor(white)
             background = addButtonDrawable
-            setPadding(dp(16), dp(10), dp(16), dp(10))
+            setPadding(dp(20), dp(6), dp(20), dp(6))
             minWidth = 0
             minHeight = 0
             minimumWidth = 0
@@ -327,9 +601,10 @@ class MainActivity : Activity() {
         root.addView(
             addButton,
             LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
                 dp(44)
             ).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
                 setMargins(dp(16), dp(8), dp(16), dp(12))
             }
         )
@@ -338,6 +613,13 @@ class MainActivity : Activity() {
     }
 
     private fun refreshContacts() {
+        if (showingWelcome || !::contactList.isInitialized ||
+            !::contactCount.isInitialized ||
+            !::emptyMessage.isInitialized ||
+            !::contactsScrollView.isInitialized
+        ) {
+            return
+        }
         val contacts = repository.getAll()
 
         contactCount.text = getString(
@@ -529,21 +811,160 @@ class MainActivity : Activity() {
             setTextColor(textColor)
         })
 
-        AlertDialog.Builder(this)
+        val detailsDialog = AlertDialog.Builder(this)
             .setTitle(fullName)
             .setView(detailsLayout)
-            .setPositiveButton(R.string.edit_contact) { _, _ ->
-                SoundManager.playClick(this)
+            .create()
+
+        val actionRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+
+        actionRow.addView(
+            createContactAction(
+                R.drawable.ic_call,
+                R.string.call_contact
+            ) {
+                val phone = contact.phone.trim()
+                if (phone.count { it.isDigit() } < 3) {
+                    Toast.makeText(
+                        this@MainActivity,
+                        R.string.call_invalid_number,
+                        Toast.LENGTH_LONG
+                    ).show()
+                } else {
+                    requestCallPermission(phone)
+                }
+            },
+            LinearLayout.LayoutParams(dp(40), dp(36)).apply {
+                marginEnd = dp(8)
+            }
+        )
+
+        actionRow.addView(
+            createContactAction(
+                R.drawable.ic_edit,
+                R.string.edit_contact
+            ) {
+                detailsDialog.dismiss()
                 showContactForm(contact)
+            },
+            LinearLayout.LayoutParams(dp(40), dp(36)).apply {
+                marginEnd = dp(8)
             }
-            .setNeutralButton(R.string.delete_contact) { _, _ ->
-                SoundManager.playClick(this)
+        )
+
+        actionRow.addView(
+            createContactAction(
+                R.drawable.ic_delete,
+                R.string.delete_contact
+            ) {
+                detailsDialog.dismiss()
                 confirmDeleteContact(contact)
+            },
+            LinearLayout.LayoutParams(dp(40), dp(36)).apply {
+                marginEnd = dp(8)
             }
-            .setNegativeButton(R.string.close) { _, _ ->
-                SoundManager.playClick(this)
+        )
+
+        actionRow.addView(
+            createContactAction(
+                R.drawable.ic_exit,
+                R.string.close
+            ) {
+                detailsDialog.dismiss()
+            },
+            LinearLayout.LayoutParams(dp(40), dp(36))
+        )
+
+        detailsLayout.addView(
+            actionRow,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = dp(16)
             }
-            .show()
+        )
+
+        detailsDialog.show()
+    }
+
+    private fun createContactAction(
+        iconRes: Int,
+        descriptionRes: Int,
+        action: () -> Unit
+    ): ImageView {
+        return ImageView(this).apply {
+            setImageResource(iconRes)
+            setColorFilter(0xFFFFFFFF.toInt())
+            contentDescription = getString(descriptionRes)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(12).toFloat()
+                setColor(SoundManager.getHeaderColor(this@MainActivity))
+            }
+            isClickable = true
+            isFocusable = true
+            setOnClickListener {
+                SoundManager.playClick(this@MainActivity)
+                action()
+            }
+        }
+    }
+
+    private fun requestCallPermission(phone: String) {
+        if (checkSelfPermission(Manifest.permission.CALL_PHONE) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            startPhoneCall(phone)
+            return
+        }
+
+        pendingCallPhone = phone
+
+        if (shouldShowRequestPermissionRationale(
+                Manifest.permission.CALL_PHONE
+            )
+        ) {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.call_permission_title)
+                .setMessage(R.string.call_permission_message)
+                .setPositiveButton(R.string.call_permission_continue) { _, _ ->
+                    requestPermissions(
+                        arrayOf(Manifest.permission.CALL_PHONE),
+                        CALL_PERMISSION_REQUEST
+                    )
+                }
+                .setNegativeButton(R.string.close) { _, _ ->
+                    pendingCallPhone = ""
+                }
+                .show()
+        } else {
+            requestPermissions(
+                arrayOf(Manifest.permission.CALL_PHONE),
+                CALL_PERMISSION_REQUEST
+            )
+        }
+    }
+
+    private fun startPhoneCall(phone: String) {
+        try {
+            val intent = Intent(
+                Intent.ACTION_CALL,
+                Uri.parse("tel:${Uri.encode(phone)}")
+            )
+            startActivity(intent)
+        } catch (exception: Exception) {
+            Toast.makeText(
+                this,
+                R.string.call_unavailable,
+                Toast.LENGTH_LONG
+            ).show()
+        }
     }
 
     private fun confirmDeleteContact(contact: Contact) {
@@ -663,8 +1084,9 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
         }
 
-        val choosePhotoButton = Button(this).apply {
-            text = getString(R.string.choose_photo)
+        val choosePhotoButton = createPhotoActionButton(
+            R.string.choose_photo
+        ).apply {
             setOnClickListener {
                 SoundManager.playClick(this@MainActivity)
                 val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
@@ -677,8 +1099,9 @@ class MainActivity : Activity() {
             }
         }
 
-        val removeButton = Button(this).apply {
-            text = getString(R.string.remove_photo)
+        val removeButton = createPhotoActionButton(
+            R.string.remove_photo
+        ).apply {
             visibility = if (contact?.photoPath.isNullOrBlank()) {
                 View.GONE
             } else {
@@ -694,14 +1117,33 @@ class MainActivity : Activity() {
         }
         removePhotoButton = removeButton
 
-        photoButtons.addView(choosePhotoButton)
-        photoButtons.addView(removeButton)
+        val photoTextPaint = Paint().apply {
+            textSize = 13f * resources.displayMetrics.scaledDensity
+        }
+        val photoButtonWidth = (
+            maxOf(
+                photoTextPaint.measureText(getString(R.string.choose_photo)),
+                photoTextPaint.measureText(getString(R.string.remove_photo))
+            ) + dp(28)
+        ).toInt()
+
+        photoButtons.gravity = Gravity.CENTER_HORIZONTAL
+        photoButtons.addView(
+            choosePhotoButton,
+            LinearLayout.LayoutParams(photoButtonWidth, dp(40)).apply {
+                marginEnd = dp(8)
+            }
+        )
+        photoButtons.addView(
+            removeButton,
+            LinearLayout.LayoutParams(photoButtonWidth, dp(40))
+        )
 
         form.addView(photoLabel)
         form.addView(
             preview,
             LinearLayout.LayoutParams(dp(112), dp(112)).apply {
-                bottomMargin = dp(6)
+                bottomMargin = dp(14)
             }
         )
         form.addView(photoButtons)
@@ -841,6 +1283,27 @@ class MainActivity : Activity() {
         dialog.show()
     }
 
+    private fun createPhotoActionButton(textRes: Int): Button {
+        return Button(this).apply {
+            text = getString(textRes)
+            textSize = 13f
+            setAllCaps(false)
+            setTextColor(white)
+            backgroundTintList = null
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(10).toFloat()
+                setColor(blue)
+            }
+            setPadding(dp(4), dp(4), dp(4), dp(4))
+            minWidth = 0
+            minHeight = 0
+            minimumWidth = 0
+            minimumHeight = 0
+            stateListAnimator = null
+        }
+    }
+
     private fun createInput(
         hint: String,
         inputType: Int = InputType.TYPE_CLASS_TEXT
@@ -857,6 +1320,8 @@ class MainActivity : Activity() {
     }
 
     companion object {
+        private const val STATE_SHOWING_WELCOME = "showing_welcome"
         private const val SMS_PERMISSION_REQUEST = 100
+        private const val CALL_PERMISSION_REQUEST = 101
     }
 }

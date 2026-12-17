@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">ft_hangouts</string>
     <string name="welcome_message">ft_hangouts\n\nNative Android project\n\n42 Málaga</string>
@@ -26,7 +26,7 @@
     <string name="delete_contact">Delete contact</string>
     <string name="close">Close</string>
     <string name="confirm_delete_title">Delete contact</string>
-    <string name="confirm_delete_message">Are you sure you want to delete %1$s?</string>
+    <string name="confirm_delete_message">Are you sure you want to delete %1$s? All messages associated with this contact will also be deleted. This action cannot be undone.</string>
     <string name="contact_updated">Contact updated successfully.</string>
     <string name="contact_deleted">Contact deleted successfully.</string>
     <string name="operation_error">The operation could not be completed.</string>
@@ -61,7 +61,7 @@
     <string name="theme_normal">Normal Mode</string>
     <string name="theme_night">Night Mode</string>
 
-    <!-- Header and button color selector -->
+    
     <string name="header_color">Header and button color</string>
     <string name="color_navy">Navy blue</string>
     <string name="color_blue">Royal blue</string>
@@ -71,4 +71,15 @@
     <string name="color_burgundy">Burgundy</string>
     <string name="color_terracotta">Terracotta</string>
 
-</resources>
+    <string name="call_contact">Call</string>
+    <string name="call_permission_title">Phone call permission</string>
+    <string name="call_permission_message">ft_hangouts needs permission to place a call to this contact.</string>
+    <string name="call_permission_continue">Continue</string>
+    <string name="call_permission_denied">Call permission was denied.</string>
+    <string name="call_unavailable">No phone application is available.</string>
+    <string name="call_invalid_number">This contact does not have a valid phone number.</string>
+
+    <string name="exit_app_title">Exit ft_hangouts?</string>
+    <string name="exit_app_message">Are you sure you want to exit the application?</string>
+    <string name="exit_app">Exit</string>
+<string name="welcome_start">START</string></resources>
