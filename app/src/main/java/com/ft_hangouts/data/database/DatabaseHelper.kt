@@ -1,5 +1,15 @@
 package com.ft_hangouts.data.database
 
+/*
+ * ADMINISTRADOR DEL ESQUEMA SQLITE
+ *
+ * SQLiteOpenHelper llama onCreate() al crear el archivo por primera vez y
+ * onUpgrade() al actualizar una versión existente. Aquí se crean las tablas,
+ * restricciones, índices y migraciones necesarias para consultas eficientes.
+ *
+ * Las claves foráneas están activadas explícitamente: al borrar un contacto,
+ * sus mensajes asociados pueden eliminarse en cascada.
+ */
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
@@ -13,10 +23,13 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
 
     override fun onConfigure(db: SQLiteDatabase) {
         super.onConfigure(db)
+        // SQLite no aplica claves foráneas si no se activan en la conexión.
         db.setForeignKeyConstraintsEnabled(true)
     }
 
     override fun onCreate(db: SQLiteDatabase) {
+        // Se crea primero la tabla referenciada y después mensajes; al final se
+        // añaden índices para búsquedas de contactos y ordenación de conversaciones.
         createContactsTable(db)
         createMessagesTable(db)
         createIndexes(db)
@@ -89,6 +102,8 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
         newVersion: Int
     ) {
         if (oldVersion < 2 && newVersion >= 2) {
+            // Se agrega la ruta de foto sin recrear tablas, conservando los
+            // contactos y mensajes existentes durante la migración.
             db.execSQL(
                 "ALTER TABLE ${DatabaseContract.Contacts.TABLE} " +
                     "ADD COLUMN ${DatabaseContract.Contacts.PHOTO_PATH} " +

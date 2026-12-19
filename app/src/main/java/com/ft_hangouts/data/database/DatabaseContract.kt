@@ -1,5 +1,12 @@
 package com.ft_hangouts.data.database
 
+/*
+ * CONTRATO CENTRAL DE SQLITE
+ *
+ * Esta clase solo contiene nombres: archivo de base de datos, tablas, columnas
+ * y versión. Evita que cada repositorio escriba cadenas SQL duplicadas y permite
+ * modificar el esquema desde un punto único.
+ */
 object DatabaseContract {
 
     const val DATABASE_NAME = "ft_hangouts.db"

@@ -1,5 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <!--
+    Deutsche Übersetzungen für die Sprachkonfiguration de. Ressourcennamen und
+    Formatplatzhalter (%1$s, %1$d) müssen mit dem Basiskatalog übereinstimmen.
+    -->
     <string name="app_name">ft_hangouts</string>
     <string name="welcome_message">ft_hangouts\n\nNatives Android-Projekt\n\n42 Málaga</string>
     <string name="contacts">Kontakte</string>
@@ -49,6 +53,9 @@
     <string name="sms_status_sent">Gesendet</string>
     <string name="sms_status_failed">Sende-Fehler</string>
     <string name="sms_received_label">Empfangen</string>
+    <string name="message_participants">%1$s → %2$s</string>
+    <string name="message_metadata">%1$s\n%2$s · %3$s</string>
+    <string name="you">Du</string>
     <string name="last_background_message">Sie haben ft_hangouts zuletzt am %1$s verlassen.</string>
     <string name="select_language">Sprache</string>
     <string name="back_button">← Zurück</string>

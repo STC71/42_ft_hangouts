@@ -1,4 +1,6 @@
-# 🤖 ANDROID FRAMEWORK & SYSTEM ARCHITECTURE — ft_hangouts
+<p align="center">
+  <img src="./imgs/banner_framework.png" alt="🤖 ANDROID FRAMEWORK & SYSTEM ARCHITECTURE — ft_hangout" width="100%">
+</p>
 
 [![Android SDK](https://img.shields.io/badge/Android%20SDK-API%2036%20%7C%20Min%2023-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com)
 [![Settings Popup](https://img.shields.io/badge/UI-Settings%20Modal%20%2B%20Night%20Mode-24364B?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com)
@@ -12,6 +14,7 @@ Este documento detalla la arquitectura del **Framework de Android**, el modal de
 ---
 
 ## 📑 Tabla de Contenidos
+- [📑 Tabla de Contenidos](#-tabla-de-contenidos)
 - [1. 🎯 Visión General del Framework de Android](#1--visión-general-del-framework-de-android)
 - [2. ⚙️ Ventana Modal de Ajustes (`SettingsDialogHelper.kt`)](#2-️-ventana-modal-de-ajustes-settingsdialoghelperkt)
   - [2.1 Resiliencia en Modo Horizontal / Landscape (`ScrollView`)](#21-resiliencia-en-modo-horizontal--landscape-scrollview)
@@ -20,9 +23,9 @@ Este documento detalla la arquitectura del **Framework de Android**, el modal de
   - [2.4 Cierre Nativo por Pulsación Exterior (Sin Botón Redundante)](#24-cierre-nativo-por-pulsación-exterior-sin-botón-redundante)
 - [3. 🌙 Modo Noche / Modo Normal (`KEY_THEME_MODE`)](#3--modo-noche--modo-normal-key_theme_mode)
 - [4. 📳 Motor de Respuesta Háptica / Vibración (`Vibrator`)](#4--motor-de-respuesta-háptica--vibración-vibrator)
-- [5. 🎵 Sistema de Efectos de Sonido (`SoundManager.kt` & `SoundPool`)](#5--sistema-de-efectos-de-sonido-soundmanagerkt--soundpool)
+- [5. 🎵 Sistema de Efectos de Sonido (`SoundManager.kt` \& `SoundPool`)](#5--sistema-de-efectos-de-sonido-soundmanagerkt--soundpool)
 - [6. 🌐 Motor de Internacionalización Multilingüe (10 Idiomas)](#6--motor-de-internacionalización-multilingüe-10-idiomas)
-- [7. 📱 Sistema de Icono de Aplicación (Logotipo 42 & Mipmap)](#7--sistema-de-icono-de-aplicación-logotipo-42--mipmap)
+- [7. 📱 Sistema de Icono de Aplicación (Logotipo 42 \& Mipmap)](#7--sistema-de-icono-de-aplicación-logotipo-42--mipmap)
 - [8. 🔄 Navegación e Interfaz Programática](#8--navegación-e-interfaz-programática)
 - [9. 📲 Subsistema de Telefonía y Mensajería SMS](#9--subsistema-de-telefonía-y-mensajería-sms)
 - [10. 🔗 Enlaces a la Documentación del Proyecto](#10--enlaces-a-la-documentación-del-proyecto)
@@ -122,7 +125,8 @@ Al recibir un mensaje SMS, `SmsReceiver` consulta `SoundManager.isVibrationEnabl
 
 ## 5. 🎵 Sistema de Efectos de Sonido (`SoundManager.kt` & `SoundPool`)
 
-`ft_hangouts` incorpora 5 efectos de sonido sintetizados de baja latencia mediante `SoundPool`:
+`ft_hangouts` incorpora 5 efectos cortos mediante `SoundPool`. Las melodías de
+inicio y bienvenida usan `MediaPlayer`, que ofrece callbacks de finalización:
 
 | Evento | Archivo de Audio | Tipo de Sonido | Frecuencias / Melodía |
 | :--- | :--- | :--- | :--- |
@@ -163,8 +167,13 @@ Icono PNG transparente generado en todas las densidades de pantalla (`mdpi`, `hd
 
 ## 9. 📲 Subsistema de Telefonía y Mensajería SMS
 
-- **`SmsManager.getDefault()`**: Envía mensajes de texto en formato PDU estándar.
-- **`PendingIntent.getBroadcast(...)`**: Vincula un intent enviado a `SmsSentReceiver` para confirmar la transmisión.
+- **`SmsManager`**: Entrega el texto al subsistema de telefonía para su envío. La
+  respuesta recibida por la aplicación indica el resultado de la operación de envío;
+  no demuestra por sí sola que el destinatario haya recibido el SMS.
+- **`PendingIntent.getBroadcast(...)`**: Permite al sistema entregar el resultado a
+  `SmsSentReceiver`, que actualiza el estado almacenado. En la implementación actual
+  se utiliza `SmsManager.getDefault()`, sobrecarga que el compilador marca como
+  obsoleta en el SDK empleado; cualquier migración debe probarse separadamente.
 
 [⬆️ Volver arriba](#-android-framework--system-architecture--ft_hangouts)
 

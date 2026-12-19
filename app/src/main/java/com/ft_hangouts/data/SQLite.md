@@ -29,7 +29,8 @@ CREATE TABLE contacts (
     address TEXT NOT NULL DEFAULT '',
     notes TEXT NOT NULL DEFAULT '',
     created_at INTEGER NOT NULL,
-    updated_at INTEGER NOT NULL
+    updated_at INTEGER NOT NULL,
+    photo_path TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE messages (
@@ -61,6 +62,7 @@ val values = ContentValues().apply {
     put(DatabaseContract.Contacts.EMAIL, contact.email)
     put(DatabaseContract.Contacts.ADDRESS, contact.address)
     put(DatabaseContract.Contacts.NOTES, contact.notes)
+    put(DatabaseContract.Contacts.PHOTO_PATH, contact.photoPath)
     put(DatabaseContract.Contacts.CREATED_AT, now)
     put(DatabaseContract.Contacts.UPDATED_AT, now)
 }

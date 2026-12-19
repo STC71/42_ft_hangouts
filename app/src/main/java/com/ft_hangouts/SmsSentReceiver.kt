@@ -1,6 +1,13 @@
 
 package com.ft_hangouts
 
+/*
+ * RECEPTOR DEL RESULTADO DE ENVÍO SMS
+ *
+ * Android entrega aquí el resultado de cada envío iniciado desde
+ * ConversationActivity. El receptor transforma el código del sistema en el estado
+ * "SENT" o "FAILED", actualiza SQLite y avisa a las pantallas abiertas.
+ */
 import android.app.Activity
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -21,6 +28,8 @@ class SmsSentReceiver : BroadcastReceiver() {
             return
         }
 
+        // Este resultado refleja el intento local de envío; no confirma que el
+        // dispositivo destinatario haya recibido el mensaje.
         val status = if (resultCode == Activity.RESULT_OK) {
             "SENT"
         } else {
@@ -45,6 +54,8 @@ class SmsSentReceiver : BroadcastReceiver() {
             )
 
             if (updatedRows > 0) {
+                // La señal queda limitada a esta app; las conversaciones abiertas
+                // pueden volver a leer desde SQLite el estado actualizado.
                 val updateIntent = Intent(ACTION_SMS_STATUS_UPDATED).apply {
                     setPackage(context.packageName)
                     putExtra(EXTRA_MESSAGE_ID, messageId)

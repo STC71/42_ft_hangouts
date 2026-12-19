@@ -1,4 +1,6 @@
-# 🗄️ MANUAL DE BASE DE DATOS SQLITE — ft_hangouts
+<p align="center">
+  <img src="./imgs/banner_sqlite.png" alt="🗄️ MANUAL DE BASE DE DATOS SQLITE — ft_hangouts" width="100%">
+</p>
 
 [![SQLite](https://img.shields.io/badge/SQLite-3.x-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org)
 [![Android Storage](https://img.shields.io/badge/Android-Internal%20Storage-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com/training/data-storage/sqlite)
@@ -9,14 +11,23 @@ Este documento explica de forma **sencilla, detallada y accesible para cualquier
 ---
 
 ## 📑 Tabla de Contenidos
+- [� Tabla de Contenidos](#-tabla-de-contenidos)
 - [1. 💡 ¿Qué es una Base de Datos y qué es SQLite? (Explicación Cotidiana)](#1--qué-es-una-base-de-datos-y-qué-es-sqlite-explicación-cotidiana)
+  - [🗄️ ¿Dónde entra SQLite?](#️-dónde-entra-sqlite)
 - [2. 🏛️ La Estructura de nuestra Base de Datos (`ft_hangouts.db`)](#2-️-la-estructura-de-nuestra-base-de-datos-ft_hangoutsdb)
+  - [📋 Ejemplo Cotidiano de Contenido de Tablas:](#-ejemplo-cotidiano-de-contenido-de-tablas)
+    - [Tabla `contacts` (Contactos)](#tabla-contacts-contactos)
+    - [Tabla `messages` (Mensajes asociados)](#tabla-messages-mensajes-asociados)
 - [3. 📐 El Contrato de la Base de Datos (`DatabaseContract.kt`)](#3--el-contrato-de-la-base-de-datos-databasecontractkt)
 - [4. 🛠️ El Asistente de Creación (`DatabaseHelper.kt`)](#4-️-el-asistente-de-creación-databasehelperkt)
 - [5. 🔗 Relaciones y Borrado en Cascadas (*ON DELETE CASCADE*)](#5--relaciones-y-borrado-en-cascadas-on-delete-cascade)
+  - [💡 Ejemplo Cotidiano:](#-ejemplo-cotidiano)
+  - [🎯 ¿Qué significa esto?](#-qué-significa-esto)
 - [6. 🚀 Índices de Velocidad (`INDEX`)](#6--índices-de-velocidad-index)
+  - [💡 Ejemplo Cotidiano:](#-ejemplo-cotidiano-1)
 - [7. 🗂️ Los Repositorios: Manejando la Información](#7-️-los-repositorios-manejando-la-información)
   - [7.1 `ContactRepository.kt`: Operaciones con Contactos](#71-contactrepositorykt-operaciones-con-contactos)
+    - [Ejemplo de inserción usando `ContentValues`:](#ejemplo-de-inserción-usando-contentvalues)
   - [7.2 `MessageRepository.kt`: Operaciones con Mensajes](#72-messagerepositorykt-operaciones-con-mensajes)
 - [8. 🛡️ Cierre Automático de Recursos con `.use`](#8-️-cierre-automático-de-recursos-con-use)
 - [9. 🔍 Cómo Inspeccionar la Base de Datos con ADB](#9--cómo-inspeccionar-la-base-de-datos-con-adb)
@@ -60,6 +71,7 @@ erDiagram
         TEXT notes "Notas Personales"
         INTEGER created_at "Fecha Creación (ms)"
         INTEGER updated_at "Última Edición (ms)"
+        TEXT photo_path "Ruta privada de la foto"
     }
 
     MESSAGES {
@@ -101,7 +113,7 @@ El contrato es un objeto en Kotlin que centraliza todas las constantes y nombres
 ```kotlin
 object DatabaseContract {
     const val DATABASE_NAME = "ft_hangouts.db"
-    const val DATABASE_VERSION = 1
+    const val DATABASE_VERSION = 2
 
     object Contacts {
         const val TABLE = "contacts"
@@ -130,6 +142,10 @@ object DatabaseContract {
 `DatabaseHelper` hereda de `SQLiteOpenHelper`. Su función es comprobar si el archivo `ft_hangouts.db` ya existe en el móvil cuando abres la aplicación:
 - **Si NO existe**: Ejecuta las instrucciones SQL para construir las tablas por primera vez (`onCreate`).
 - **Si YA existe**: Abre la base de datos de forma segura para lectura y escritura.
+
+La versión actual del esquema es **2**. Al abrir una base de datos existente de versión 1,
+`onUpgrade()` añade la columna `photo_path`; una base nueva la incluye desde el `CREATE TABLE`.
+La versión del esquema es independiente de `versionCode` y `versionName` de la aplicación.
 
 ```kotlin
 class DatabaseHelper(context: Context) : SQLiteOpenHelper(

@@ -1,11 +1,88 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<!--
+DECLARACIÓN XML
+La primera línea declara que el archivo usa XML 1.0 y UTF-8.
 
+• version="1.0": indica la versión del lenguaje XML utilizado.
+• encoding="UTF-8": define cómo se representan los caracteres del texto, incluidos
+  acentos, eñes y símbolos.
+
+Una declaración XML puede ser omitida en algunos documentos, pero al estar al
+principio hace explícita la versión y la codificación con la que se interpretará
+este manifiesto. Android conserva esta información al leer el recurso.
+-->
+
+<!--
+===============================================================================
+📱 MANIFIESTO DE LA APLICACIÓN ANDROID (AndroidManifest.xml) — ft_hangouts
+===============================================================================
+RESUMEN:
+Este archivo declara identidad visual, permisos, componentes ejecutables y
+receptores de eventos de ft_hangouts. Los detalles técnicos se documentan junto
+a cada elemento para no repetir la misma explicación en varios bloques.
+===============================================================================
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<!--
+<manifest> es la etiqueta raíz de AndroidManifest.xml. Los comentarios XML son
+admisibles antes o dentro del documento, pero no alteran el manifiesto.
+
+La declaración xmlns:android vincula el prefijo "android" con el
+espacio de nombres oficial "http://schemas.android.com/apk/res/android".
+
+No es una dirección web que se vaya a abrir: es un identificador textual que
+permite distinguir, por ejemplo, android:name de atributos personalizados.
+Android y el compilador esperan exactamente esta URI para reconocer atributos
+como android:label, android:icon, android:theme y android:name.
+
+Los prefijos pueden declararse de forma distinta, pero el sistema Android usa
+esta URI estándar, por lo que se debe conservar aquí tal como está.
+-->
+
+    <!--
+    ===========================================================================
+    🔑 DECLARACIÓN DE PERMISOS Y CARACTERÍSTICAS DE HARDWARE
+    ===========================================================================
+    Estas declaraciones funcionan en tiempo de instalación: permisos solicitados
+    y requisitos opcionales de hardware. Android puede solicitar permisos peligrosos
+    al usuario en tiempo de ejecución además de encontrarlos declarados aquí.
+    -->
+
+    <!--
+    Permite declarar que la app puede recibir broadcasts SMS entrantes.
+    Para usarlo plenamente, el sistema también puede requerir una autorización
+    peligrosa en tiempo de ejecución cuando corresponda.
+    -->
     <uses-permission android:name="android.permission.RECEIVE_SMS" />
+
+    <!-- Permite que la app use la API del sistema para enviar SMS. -->
     <uses-permission android:name="android.permission.SEND_SMS" />
-    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- Permite iniciar llamadas directas; MainActivity solicita autorización en ejecución. -->
     <uses-permission android:name="android.permission.CALL_PHONE" />
 
+    <!-- Permite controlar el motor de vibración del dispositivo. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!--
+    Declara que la presencia de hardware de telefonía no es obligatoria (android:required="false").
+    Permite que la app se instale y ejecute en tablets o emuladores sin antena celular física.
+    -->
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+
+    <!--
+    ===========================================================================
+    🏠 CONTENEDOR PRINCIPAL DE LA APLICACIÓN (<application>)
+    ===========================================================================
+    Reúne la clase de aplicación, recursos globales, actividades y receptores.
+    Los atributos de este contenedor establecen valores predeterminados o globales
+    para el proyecto; no representan objetos, copias ni procesos Kotlin adicionales.
+
+    Las etiquetas del manifiesto pertenecen a un vocabulario definido por Android:
+    no se puede sustituir <application> por un nombre inventado como <myapp>.
+    En este proyecto, <application> agrupa la configuración global y los componentes
+    declarados; sus atributos sí determinan opciones concretas de la app.
+    -->
     <application
         android:name=".HangoutsApplication"
         android:allowBackup="true"
@@ -14,32 +91,143 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
+        <!--
+        • android:name: indica qué subclase personalizada de android.app.Application
+          debe crear Android. ".HangoutsApplication" es un nombre relativo:
+          el punto inicial representa el namespace del proyecto, definido por
+          "com.ft_hangouts" en el build.gradle de la app.
+          HangoutsApplication es, por tanto, una clase Kotlin real, no una cadena,
+          instrucción ni clase creada por el manifiesto. Al arrancar el proceso,
+          Android instancia una sola instancia de esta clase y ejecuta su onCreate().
+          La clase registra callbacks de ciclo de vida e inicializa SoundPool.
+          Podría llamarse de otro modo si el mismo nombre apareciera en el Kotlin
+          correspondiente y el manifiesto apuntara a él; HangoutsApplication es una
+          elección descriptiva, no una imposición de Android.
 
+        • android:allowBackup="true": autoriza mecanismos de backup y transferencia
+          definidos por el sistema. Android decide qué datos permite conservar según
+          su versión y sus políticas; no significa que se haga una copia
+          automáticamente ni que todos los archivos privados sean respaldables.
+
+        • android:icon="@mipmap/ic_launcher": identifica el recurso gráfico usado
+          normalmente como icono de la app. @mipmap indica que la resolución viene
+          de un directorio mipmap y que existe una variante apropiada para cada
+          densidad de pantalla.
+
+        • android:roundIcon="@mipmap/ic_launcher_round": variante circular usada
+          por lanzadores que exigen o prefieren iconos redondeados. Si el lanzador
+          no la utiliza, puede aplicar la variante normal indicada por android:icon.
+
+        • android:label="@string/app_name": establece el nombre visible de la app.
+          @string/localiza el recurso en res/values y sus variantes; aquí su valor
+          es "ft_hangouts". Los atributos posteriores pueden sobrescribir este nombre
+          en componentes individuales.
+
+        • android:supportsRtl="true": permite que Android adapte automáticamente
+          direcciones y maquetación de derecha a izquierda para idiomas RTL.
+          No traduce textos ni invierte por sí mismo el contenido de una vista:
+          las reglas deben respetar el layout y las propiedades de alineación.
+
+        • android:theme="@style/AppTheme": aplica el recurso de tema como valor
+          predeterminado visual. @style/AppTheme se define en res/values/styles.xml
+          y, entre otros valores, configura un tema Material claro sin barra de acción.
+        -->
+
+        <!--
+        =======================================================================
+        📺 PANTALLA PRINCIPAL (MainActivity)
+        =======================================================================
+        <activity> declara una actividad Android y su clase asociada. Puede pensarse
+        como la ficha de registro de una pantalla: la etiqueta informa al sistema
+        de que puede iniciarla y sus atributos especifican cómo hacerlo.
+
+        android:exported="true" permite que Android la encuentre desde fuera de
+        la aplicación. El intent-filter siguiente la convierte además en actividad
+        principal visible en el lanzador.
+
+        android:name=".MainActivity" es una referencia relativa a la clase Kotlin
+        MainActivity dentro del namespace com.ft_hangouts. Android utiliza esta
+        referencia para cargar la clase al iniciar la aplicación.
+        -->
         <activity
             android:name=".MainActivity"
             android:exported="true">
 
+            <!--
+            MAIN es la acción estándar que identifica el punto de entrada de la app.
+            LAUNCHER es una categoría, no una acción: junto con MAIN hace que esta
+            actividad aparezca como destino del lanzador del dispositivo.
+            Esta combinación es la convención de inicio usada por ft_hangouts; otras
+            actividades pueden declararse con filtros distintos o sin intent-filter.
+            -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-
         </activity>
 
+        <!--
+        =======================================================================
+        💬 PANTALLA DE CONVERSACIÓN (ConversationActivity)
+        =======================================================================
+        android:exported="false" limita el inicio directo a componentes del mismo
+        proceso o a invocaciones explícitas autorizadas. Esta actividad no declara
+        intent-filter ni se registra como punto de entrada público.
+
+        android:name=".ConversationActivity" identifica la clase asociada a esta
+        pantalla. La ruta relativa se resuelve desde el namespace del proyecto,
+        igual que ocurre con las demás referencias que comienzan por ".".
+        -->
         <activity
             android:name=".ConversationActivity"
             android:exported="false" />
 
+        <!--
+        =======================================================================
+        📡 RECEPTOR DE SMS ENTRANTES (SmsReceiver)
+        =======================================================================
+        Este receptor escucha el broadcast del sistema SMS_RECEIVED.
+
+        enabled="true" permite la activación del componente.
+        exported="true" permite que otro emisor lo alcance.
+        android:permission restringe quién puede enviarle el broadcast:
+        BROADCAST_SMS es el permiso asociado a broadcasts oficiales de SMS.
+
+        android:name=".receiver.SmsReceiver" identifica el paquete relativo
+        "com.ft_hangouts.receiver" y la clase SmsReceiver que extiende
+        BroadcastReceiver. El receptor descodifica el SMS y notifica a la app.
+        -->
         <receiver
             android:name=".receiver.SmsReceiver"
             android:enabled="true"
             android:exported="true"
             android:permission="android.permission.BROADCAST_SMS">
             <intent-filter>
+                <!--
+                action identifica el tipo de broadcast. SMS_RECEIVED se completa
+                solo cuando el remitente es Telephony y el sistema ha recibido un SMS.
+                El intent-filter también permite que Android seleccione este receptor
+                sin necesidad de ejecutarlo directamente desde el código Kotlin.
+                -->
                 <action android:name="android.provider.Telephony.SMS_RECEIVED" />
             </intent-filter>
         </receiver>
 
+        <!--
+        =======================================================================
+        📡 RECEPTOR DE ESTADO DE ENVÍO DE SMS (SmsSentReceiver)
+        =======================================================================
+        Android usa este BroadcastReceiver para entregar el resultado asociado a
+        PendingIntents creados al enviar un SMS.
+
+        No necesita intent-filter porque la entrega suele ser explícita desde el
+        PendingIntent. exported="false" impide iniciar o enviarle broadcasts desde
+        aplicaciones externas, y enabled="true" mantiene activo el componente.
+
+        android:name=".SmsSentReceiver" identifica la clase del receptor dentro
+        del namespace raíz com.ft_hangouts. Recibe el resultado mediante
+        PendingIntents; no se registra como receptor público del sistema.
+        -->
         <receiver
             android:name=".SmsSentReceiver"
             android:enabled="true"

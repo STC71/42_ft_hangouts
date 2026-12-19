@@ -37,7 +37,11 @@ class SmsReceiver : BroadcastReceiver() {
 
 ## 2. ⚡ Procesamiento Asíncrono con `goAsync()`
 
-Los receptores de broadcast predeterminados se ejecutan en el **hilo principal de UI**. Para evitar bloqueos o un error ANR (*Application Not Responding*) al consultar la base de datos SQLite, `SmsReceiver` utiliza **`goAsync()`**:
+Android llama a `onReceive()` en el hilo principal por defecto, que también utiliza
+la interfaz. Por eso el receptor no consulta SQLite directamente durante esa llamada:
+solicita un `PendingResult` con **`goAsync()`** y entrega el trabajo a un ejecutor.
+Esto evita hacer la operación de disco en el hilo principal, pero no convierte el
+broadcast en una tarea persistente o de duración ilimitada.
 
 ```kotlin
 val pendingResult = goAsync()
@@ -47,12 +51,15 @@ executor.execute {
     try {
         // Consultas y escrituras en SQLite en hilo secundario
     } finally {
-        pendingResult.finish() // Informa al SO que la tarea asíncrona concluyó
+        pendingResult.finish() // Libera el resultado del broadcast al terminar
     }
 }
 ```
 
-- **`executor`**: Un `SingleThreadExecutor` estático que procesa los mensajes entrantes de forma secuencial y ordenada en un hilo de fondo.
+- **`executor`**: Un `SingleThreadExecutor` compartido procesa las tareas en orden,
+  una a una, en un hilo de fondo.
+- **`finish()`**: Debe llamarse incluso si ocurre un error; informa al sistema de
+  que terminó el trabajo asociado a ese broadcast.
 
 [⬆️ Volver arriba](#-receptores-de-broadcast--comft_hangoutsreceiver)
 

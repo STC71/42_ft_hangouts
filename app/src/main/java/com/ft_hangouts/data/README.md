@@ -33,7 +33,7 @@ com/ft_hangouts/data/
 
 ## 2. 📐 `database/`: Estructura y Esquema
 
-- **`DatabaseContract.kt`**: Objeto Singleton en Kotlin que centraliza el nombre de la base de datos (`ft_hangouts.db`), la versión (`1`) y todas las cadenas de texto correspondientes a las tablas e identificadores de columna.
+- **`DatabaseContract.kt`**: Objeto Singleton en Kotlin que centraliza el nombre de la base de datos (`ft_hangouts.db`), la versión (`2`) y todas las cadenas de texto correspondientes a las tablas e identificadores de columna, incluida la ruta privada `photo_path` de cada contacto.
 - **`DatabaseHelper.kt`**: Hereda de `SQLiteOpenHelper`. Habilita las restricciones de clave foránea mediante `db.setForeignKeyConstraintsEnabled(true)`, crea las tablas `contacts` y `messages`, e instala índices de búsqueda rápida (`idx_messages_contact_timestamp` y `idx_contacts_phone`).
 
 [⬆️ Volver arriba](#-capa-de-datos--comft_hangoutsdata)

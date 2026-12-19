@@ -1,5 +1,13 @@
 package com.ft_hangouts
 
+/*
+ * SONIDO Y PREFERENCIAS DE PRESENTACIÓN
+ *
+ * Centraliza recursos sonoros, tema, color principal y ajustes de sonido.
+ * SoundPool es adecuado para efectos cortos; MediaPlayer se reserva para melodías
+ * que necesitan controlar su finalización. Es parecido a tener un reproductor
+ * ligero para los clics y otro para pistas más largas.
+ */
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.SoundPool
@@ -149,6 +157,8 @@ object SoundManager {
         var completed = false
 
         fun finishPlayback() {
+            // Finalización, error y fallo de start pueden competir; ejecutar la
+            // limpieza y el callback una sola vez evita una doble liberación.
             if (completed) return
             completed = true
 

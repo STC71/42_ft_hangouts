@@ -1,6 +1,19 @@
 package com.ft_hangouts
 
+/*
+ * PANTALLA PRINCIPAL
+ *
+ * Es la puerta de entrada visible de ft_hangouts. Construye la interfaz
+ * completamente en Kotlin, obtiene los contactos mediante ContactRepository,
+ * presenta el saludo inicial y muestra el listado, edición, eliminación, llamada
+ * y preferencias.
+ *
+ * onCreate() decide qué vista inicial mostrar; los métodos privados crean cada
+ * bloque visual. onStart()/onStop() controlan el receptor de actualizaciones para
+ * evitar escuchar eventos mientras la pantalla no está visible.
+ */
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -126,6 +139,8 @@ class MainActivity : Activity() {
         }
 
         val uri = data?.data ?: return
+        // The returned URI is opened by ContentResolver; decoding at preview
+        // size avoids loading the original image at full resolution.
         val bitmap = ContactPhotoManager(this).loadPhoto(uri, dp(160))
 
         if (bitmap == null) {
@@ -139,6 +154,7 @@ class MainActivity : Activity() {
         removePhotoButton?.visibility = View.VISIBLE
     }
 
+    @SuppressLint("UnspecifiedRegisterReceiverFlag")
     override fun onStart() {
         super.onStart()
 
@@ -178,6 +194,9 @@ class MainActivity : Activity() {
     }
 
     private fun requestSmsPermission() {
+        // RECEIVE_SMS también requiere consentimiento en tiempo de ejecución en
+        // las versiones actuales de Android; declararlo en el manifiesto no
+        // sustituye esta comprobación.
         if (checkSelfPermission(Manifest.permission.RECEIVE_SMS) ==
             PackageManager.PERMISSION_GRANTED
         ) {
@@ -221,6 +240,8 @@ class MainActivity : Activity() {
             grantResults
         )
 
+        // El código de solicitud distingue entre los permisos independientes
+        // de llamada y recepción de SMS.
         if (requestCode == CALL_PERMISSION_REQUEST) {
             val granted = grantResults.firstOrNull() ==
                 PackageManager.PERMISSION_GRANTED
@@ -406,6 +427,8 @@ class MainActivity : Activity() {
             setOnClickListener {
                 isEnabled = false
 
+                // La melodía termina de forma asíncrona; vuelve al hilo UI antes
+                // de navegar y comprueba que la actividad siga viva.
                 SoundManager.playWelcomeStart(this@MainActivity) {
                     runOnUiThread {
                         if (!isFinishing && !isDestroyed && showingWelcome) {
@@ -613,6 +636,8 @@ class MainActivity : Activity() {
     }
 
     private fun refreshContacts() {
+        // La bienvenida no crea la lista. Estas comprobaciones evitan acceder a
+        // propiedades lateinit antes de que createScreen() las inicialice.
         if (showingWelcome || !::contactList.isInitialized ||
             !::contactCount.isInitialized ||
             !::emptyMessage.isInitialized ||
@@ -984,6 +1009,8 @@ class MainActivity : Activity() {
                     val deleted = repository.delete(contact.id)
 
                     if (deleted > 0) {
+                        // SQLite cascades the related messages. The image is a
+                        // separate private file, so remove it after row deletion.
                         runCatching {
                             ContactPhotoManager(this).deletePhoto(contact.photoPath)
                         }
@@ -1089,6 +1116,8 @@ class MainActivity : Activity() {
         ).apply {
             setOnClickListener {
                 SoundManager.playClick(this@MainActivity)
+                // Se solicita una URI al proveedor del sistema. Al guardar, la
+                // app copia los bytes a su almacenamiento privado.
                 val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
                     type = "image/*"
@@ -1171,6 +1200,8 @@ class MainActivity : Activity() {
             .create()
 
         dialog.setOnDismissListener {
+            // Si se cierra sin guardar, descarta el estado temporal para que no
+            // se reutilice accidentalmente al abrir otro formulario.
             photoPreview = null
             removePhotoButton = null
             selectedPhotoUri = null
@@ -1198,6 +1229,8 @@ class MainActivity : Activity() {
                     try {
                         val photoManager = ContactPhotoManager(this)
 
+                        // Una imagen elegida reemplaza la actual; quitarla guarda
+                        // una ruta vacía y no tocar el selector conserva la foto.
                         val photoPath = selectedPhotoUri?.let { uri ->
                             photoManager.copyPhoto(uri).also {
                                 newlyCopiedPhotoPath = it
@@ -1241,11 +1274,15 @@ class MainActivity : Activity() {
                         }
 
                         val oldPhotoPath = contact?.photoPath.orEmpty()
+                        // La fila ya se guardó correctamente: la foto nueva queda
+                        // asociada al contacto y entonces se puede retirar la vieja.
                         newlyCopiedPhotoPath = ""
 
                         if (oldPhotoPath.isNotBlank() &&
                             oldPhotoPath != photoPath
                         ) {
+                            // The contact now points to the new path (or none),
+                            // so the superseded private file is no longer needed.
                             runCatching {
                                 photoManager.deletePhoto(oldPhotoPath)
                             }
@@ -1263,6 +1300,8 @@ class MainActivity : Activity() {
                             Toast.LENGTH_SHORT
                         ).show()
                     } catch (exception: Exception) {
+                        // Si falla el guardado, elimina solo la copia de este
+                        // intento y conserva la foto anterior del contacto.
                         if (newlyCopiedPhotoPath.isNotBlank()) {
                             runCatching {
                                 ContactPhotoManager(this).deletePhoto(

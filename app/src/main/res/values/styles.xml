@@ -1,4 +1,9 @@
 <resources>
+    <!--
+    Tema visual predeterminado de la aplicación.
+    parent hereda los atributos de un tema Android existente; los <item> de abajo
+    personalizan solo las propiedades que ft_hangouts necesita cambiar.
+    -->
     <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <item name="android:colorAccent">#6200EE</item>

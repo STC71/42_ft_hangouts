@@ -1,4 +1,6 @@
-# 📱 ft_hangouts — Aplicación Nativa de Contactos y Mensajería SMS
+<p align="center">
+  <img src="./imgs/banner_00.png" alt="📱 ft_hangouts — Aplicación Nativa de Contactos y Mensajería SMS" width="100%">
+</p>
 
 [![Android SDK](https://img.shields.io/badge/Android%20SDK-API%2036%20%7C%20Min%2023-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.3.20-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
@@ -9,27 +11,20 @@
 [![Gradle](https://img.shields.io/badge/Gradle-8.13-02303A?style=for-the-badge&logo=gradle&logoColor=white)](https://gradle.org)
 [![42 Network](https://img.shields.io/badge/42%20Network-42%20Málaga-000000?style=for-the-badge&logo=42&logoColor=white)](https://42malaga.com)
 
-```text
-  ██████╗████████╗    ██╗  ██╗██████╗ ███╗   ██╗ ██████╗  ██████╗ ██╗████████╗███████╗
-  ██╔════╝╚══██╔══╝    ██║  ██║██╔══██╗████╗  ██║██╔════╝ ██╔═══██╗██║╚══██╔══╝██╔════╝
-  █████╗     ██║       ███████║██████╔╝██╔██╗ ██║██║  ███╗██║   ██║██║   ██║   ███████╗
-  ██╔══╝     ██║       ██╔══██║██╔══██╗██║╚██╗██║██║   ██║██║   ██║██║   ██║   ╚════██║
-  ██║        ██║       ██║  ██║██║  ██║██║ ╚████║╚██████╔╝╚██████╔╝██║   ██║   ███████╗
-  ╚═╝        ╚═╝       ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝  ╚═════╝ ╚═╝   ╚═╝   ╚══════╝
-```
-
 ---
 
 ## 📑 Tabla de Contenidos
+- [📑 Tabla de Contenidos](#-tabla-de-contenidos)
 - [1. 🎯 Visión General e Historia del Proyecto](#1--visión-general-e-historia-del-proyecto)
 - [2. ✨ Funcionalidades Principales](#2--funcionalidades-principales)
-- [3. 🏗️ Arquitectura y Patrones de Diseño](#3--arquitectura-y-patrones-de-diseño)
+- [3. 🏗️ Arquitectura y Patrones de Diseño](#3-️-arquitectura-y-patrones-de-diseño)
 - [4. 📂 Navegación por la Documentación y Estructura](#4--navegación-por-la-documentación-y-estructura)
-- [5. ⚙️ Ventana Modal de Ajustes y Modo Noche](#5--ventana-modal-de-ajustes-y-modo-noche)
+  - [📚 Documentación Principal de la Raíz:](#-documentación-principal-de-la-raíz)
+- [5. ⚙️ Ventana Modal de Ajustes y Modo Noche](#5-️-ventana-modal-de-ajustes-y-modo-noche)
 - [6. 🎵 Sistema de Efectos de Sonido y Háptica](#6--sistema-de-efectos-de-sonido-y-háptica)
 - [7. 🌐 Motor Multilingüe (10 Idiomas · Español Predeterminado)](#7--motor-multilingüe-10-idiomas--español-predeterminado)
-- [8. 🗄️ Resumen de Base de Datos SQLite](#8--resumen-de-base-de-datos-sqlite)
-- [9. ⏱️ Gestión del Ciclo de Vida de la Aplicación](#9--gestión-del-ciclo-de-vida-de-la-aplicación)
+- [8. 🗄️ Resumen de Base de Datos SQLite](#8-️-resumen-de-base-de-datos-sqlite)
+- [9. ⏱️ Gestión del Ciclo de Vida de la Aplicación](#9-️-gestión-del-ciclo-de-vida-de-la-aplicación)
 - [10. 🚀 Compilación y Ejecución Rápida](#10--compilación-y-ejecución-rápida)
 - [11. 📜 Licencia y Agradecimientos](#11--licencia-y-agradecimientos)
 
@@ -49,13 +44,13 @@ El proyecto destaca por su **interfaz de usuario 100% programática en Kotlin**,
 
 | Funcionalidad | Descripción | Componentes Involucrados |
 | :--- | :--- | :--- |
-| **👤 Gestión de Contactos (CRUD)** | Crear, consultar, editar y eliminar contactos con nombre, apellidos, teléfono, email, dirección y notas. | `MainActivity`, `ContactRepository`, `DatabaseHelper` |
-| **💬 Mensajería SMS Bidireccional** | Enviar y recibir mensajes SMS en tiempo real vinculados automáticamente a los contactos (Pruebas en emulador). | `ConversationActivity`, `SmsReceiver`, `SmsSentReceiver`, `MessageRepository` |
+| **👤 Gestión de Contactos (CRUD)** | Crear, consultar, editar y eliminar contactos con nombre, apellidos, teléfono, email, dirección, notas y foto privada opcional. | `MainActivity`, `ContactRepository`, `ContactPhotoManager`, `DatabaseHelper` |
+| **💬 Mensajería SMS Bidireccional** | Enviar y recibir SMS vinculados a contactos; el resultado del envío no equivale a una confirmación de entrega al destinatario. | `ConversationActivity`, `SmsReceiver`, `SmsSentReceiver`, `MessageRepository` |
 | **⚙️ Ventana Modal de Ajustes** | Panel emergente desplazable al pulsar `ic_settings.png` a la derecha de la cabecera en todas las pantallas. | `SettingsDialogHelper`, `MainActivity`, `ConversationActivity` |
 | **🌐 Selector de 10 Idiomas en 2 Filas** | Organizados en 2 filas de 5 idiomas con **Español (`es`) predeterminado**, visualizables de un solo vistazo. | `LocaleHelper`, `SettingsDialogHelper` |
 | **🌙 Conmutación de Modo Noche** | Cambio de tema en tiempo real entre Modo Normal (Claro) y Modo Noche (Oscuro `#121824`). | `SettingsDialogHelper`, `SoundManager` |
 | **🎛️ Control de Audio y Vibración** | Interruptores independientes para activar/desactivar todos los sonidos y la respuesta háptica. | `SoundManager`, `SmsReceiver` |
-| **🎵 Efectos de Sonido Interactivos** | 5 sonidos sintetizados (Ajustes, Pulsación de botón, SMS Enviado, SMS Recibido y Fanfarria al crear contacto). | `SoundManager`, `SoundPool`, `res/raw/*.wav` |
+| **🎵 Efectos de Sonido Interactivos** | 5 efectos cortos con `SoundPool`; sonidos de inicio y bienvenida se reproducen por separado con `MediaPlayer`. | `SoundManager`, `SoundPool`, `MediaPlayer`, `res/raw/*.wav` |
 | **🔄 Botón Volver Transparente** | Icono transparente `ic_back.png` a la izquierda en la pantalla de conversación para regresar limpiamente. | `ConversationActivity`, `res/drawable/ic_back.png` |
 
 [⬆️ Volver arriba](#-ft_hangouts--aplicación-nativa-de-contactos-y-mensajería-sms)
@@ -178,7 +173,8 @@ CREATE TABLE contacts (
     address TEXT NOT NULL DEFAULT '',
     notes TEXT NOT NULL DEFAULT '',
     created_at INTEGER NOT NULL,
-    updated_at INTEGER NOT NULL
+    updated_at INTEGER NOT NULL,
+    photo_path TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE messages (
@@ -200,7 +196,10 @@ CREATE TABLE messages (
 
 ## 9. ⏱️ Gestión del Ciclo de Vida de la Aplicación
 
-La clase `HangoutsApplication` intercepta los eventos globales de la aplicación mediante `Application.ActivityLifecycleCallbacks`.
+La clase `HangoutsApplication` usa `Application.ActivityLifecycleCallbacks` para contar
+actividades iniciadas. Cuando el contador llega a cero fuera de un cambio de
+configuración, guarda la hora de salida; al iniciar una actividad posteriormente,
+muestra un `Toast` localizado si existe una hora guardada.
 
 [⬆️ Volver arriba](#-ft_hangouts--aplicación-nativa-de-contactos-y-mensajería-sms)
 

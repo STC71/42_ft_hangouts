@@ -1,5 +1,12 @@
 package com.ft_hangouts.data.repository
 
+/*
+ * REPOSITORIO DE MENSAJES
+ *
+ * Se ocupa únicamente de persistir y consultar mensajes. Convierte la dirección
+ * enum INCOMING/OUTGOING al texto guardado en SQLite y reconstruye el enum al
+ * leer el cursor, manteniendo separados el modelo Kotlin y el formato SQL.
+ */
 import android.content.ContentValues
 import android.content.Context
 import com.ft_hangouts.data.database.DatabaseContract
@@ -32,6 +39,8 @@ class MessageRepository(context: Context) {
     fun getConversation(contactId: Long): List<Message> {
         val messages = mutableListOf<Message>()
 
+        // The contact ID is bound as a value, not interpolated into SQL. Sorting
+        // by the row ID as a tiebreaker keeps equal-timestamp messages stable.
         helper.readableDatabase.query(
             DatabaseContract.Messages.TABLE,
             null,

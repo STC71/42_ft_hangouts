@@ -1,5 +1,16 @@
 package com.ft_hangouts.receiver
 
+/*
+ * RECEPCIÓN DE SMS EN SEGUNDO PLANO
+ *
+ * El sistema Android entrega los SMS al receptor registrado en el manifiesto.
+ * El procesamiento se realiza en una tarea en segundo plano: primero identifica
+ * al remitente y los fragmentos, después busca o crea el contacto y finalmente
+ * guarda el mensaje con una ejecución SQL controlada.
+ *
+ * goAsync() conserva el resultado del broadcast después de que onReceive()
+ * retorne; finish() lo libera cuando termina el procesamiento.
+ */
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -27,6 +38,7 @@ class SmsReceiver : BroadcastReceiver() {
         val smsParts = Telephony.Sms.Intents.getMessagesFromIntent(intent)
         val firstPart = smsParts.firstOrNull() ?: return
         val sender = firstPart.originatingAddress ?: return
+        // Los SMS largos llegan divididos en partes; se concatenan en su orden.
         val body = smsParts.joinToString("") {
             it.messageBody.orEmpty()
         }
@@ -36,6 +48,8 @@ class SmsReceiver : BroadcastReceiver() {
         }
 
         val timestamp = firstPart.timestampMillis
+        // El acceso a SQLite puede durar más que onReceive(); se mantiene el
+        // resultado mientras el ejecutor de un solo hilo procesa el mensaje.
         val pendingResult = goAsync()
         val appContext = context.applicationContext
 
@@ -54,6 +68,8 @@ class SmsReceiver : BroadcastReceiver() {
                         return@execute
                     }
 
+                    // Al comparar solo dígitos, diferencias habituales de formato
+                    // (espacios o guiones) no impiden reconocer el contacto.
                     val contact = contacts.getAll().firstOrNull {
                         normalizePhone(it.phone) == normalizedSender
                     } ?: run {
@@ -103,6 +119,8 @@ class SmsReceiver : BroadcastReceiver() {
                         exception
                     )
                 } finally {
+                    // El resultado del broadcast debe finalizar incluso si falla
+                    // el cierre de alguno de los repositorios.
                     try {
                         messages?.close()
                     } catch (exception: Exception) {

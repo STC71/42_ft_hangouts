@@ -1,5 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <!--
+    Traduzioni italiane selezionate da Android per la lingua it. Mantieni i nomi
+    delle risorse e i segnaposto di formato (%1$s, %1$d) coerenti con il catalogo base.
+    -->
     <string name="app_name">ft_hangouts</string>
     <string name="welcome_message">ft_hangouts\n\nProgetto nativo Android\n\n42 Málaga</string>
     <string name="contacts">Contatti</string>
@@ -49,6 +53,9 @@
     <string name="sms_status_sent">Inviato</string>
     <string name="sms_status_failed">Errore di invio</string>
     <string name="sms_received_label">Ricevuto</string>
+    <string name="message_participants">%1$s → %2$s</string>
+    <string name="message_metadata">%1$s\n%2$s · %3$s</string>
+    <string name="you">Tu</string>
     <string name="last_background_message">L\'ultima volta che hai lasciato ft_hangouts è stato il %1$s.</string>
     <string name="select_language">Lingua</string>
     <string name="back_button">← Indietro</string>

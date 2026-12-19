@@ -1,5 +1,12 @@
 package com.ft_hangouts
 
+/*
+ * GESTIÓN CENTRALIZADA DEL IDIOMA
+ *
+ * Guarda la preferencia elegida por el usuario y prepara una configuración
+ * localizada. Se usa desde los componentes antes de crear sus vistas, como si
+ * se colocara el idioma en el "selector de menú" antes de servir cada pantalla.
+ */
 import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
@@ -45,6 +52,7 @@ object LocaleHelper {
         val configuration = Resources.getSystem().configuration
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            // Se usa el primer idioma del sistema que la app tiene traducido.
             val locales = configuration.locales
 
             for (index in 0 until locales.size()) {
@@ -78,6 +86,9 @@ object LocaleHelper {
             null
         )
 
+        // En el primer uso se conserva una elección válida o se usa español.
+        // Si cambia el idioma del dispositivo, la app lo adopta; si no, mantiene
+        // el idioma que el usuario haya elegido dentro de la propia aplicación.
         val languageCode = when {
             previousSystemLanguage == null -> {
                 val savedLanguage = prefs.getString(KEY_LANGUAGE, null)
@@ -112,6 +123,8 @@ object LocaleHelper {
         val locale = Locale.forLanguageTag(languageCode)
         Locale.setDefault(locale)
 
+        // El Context derivado permite resolver recursos en el idioma elegido sin
+        // modificar la configuración del Context original.
         val configuration = Configuration(context.resources.configuration)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {

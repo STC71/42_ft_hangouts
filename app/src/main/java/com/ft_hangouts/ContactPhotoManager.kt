@@ -1,5 +1,16 @@
 package com.ft_hangouts
 
+/*
+ * ARCHIVO Y CARGA DE FOTOS DE CONTACTO
+ *
+ * Las fotos seleccionadas por el usuario se copian a almacenamiento privado,
+ * donde reciben un nombre aleatorio y pueden usarse sin depender de la URI
+ * temporal proporcionada por la aplicación del sistema.
+ *
+ * Las cargas aplican muestreo antes de descodificar: es el equivalente digital
+ * a crear una versión pequeña de una fotografía grande antes de ponerla en un
+ * marco pequeño, evitando consumir memoria innecesariamente.
+ */
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -27,6 +38,9 @@ class ContactPhotoManager(context: Context) {
 
         val mimeType = appContext.contentResolver.getType(uri)
 
+        // El selector devuelve una URI de contenido, no necesariamente una ruta
+        // de archivo. Se comprueba el tipo y se copia el flujo a almacenamiento
+        // privado de la aplicación.
         if (mimeType?.startsWith("image/") != true) {
             throw IOException("Selected file is not an image")
         }
@@ -53,6 +67,7 @@ class ContactPhotoManager(context: Context) {
 
             return destination.absolutePath
         } catch (exception: Exception) {
+            // Si falla la apertura o la copia, no se conserva un archivo parcial.
             destination.delete()
             throw exception
         }
@@ -67,6 +82,7 @@ class ContactPhotoManager(context: Context) {
         val targetSize = targetSizePx.coerceAtLeast(1)
 
         val options = BitmapFactory.Options().apply {
+            // Primero se leen las dimensiones sin reservar memoria para el bitmap.
             inJustDecodeBounds = true
         }
 
@@ -78,6 +94,8 @@ class ContactPhotoManager(context: Context) {
 
         var sampleSize = 1
 
+        // BitmapFactory reduce la imagen en potencias de dos para aproximarla al
+        // tamaño objetivo sin cargar primero la imagen a resolución completa.
         while (
             options.outWidth / sampleSize > targetSize ||
             options.outHeight / sampleSize > targetSize
@@ -101,6 +119,8 @@ class ContactPhotoManager(context: Context) {
             inJustDecodeBounds = true
         }
 
+        // El flujo se consume al decodificar: se abre una vez para medir y otra
+        // para obtener el bitmap con el muestreo calculado.
         val boundsStream = resolver.openInputStream(uri) ?: return null
 
         boundsStream.use { stream ->
@@ -134,6 +154,8 @@ class ContactPhotoManager(context: Context) {
     fun deletePhoto(path: String) {
         if (path.isBlank()) return
 
+        // La ruta canónica restringe el borrado a esta carpeta y evita que una
+        // ruta inesperada o antigua de la base de datos alcance otros archivos.
         val file = File(path).canonicalFile
         val directory = getPhotoDirectory().canonicalFile
 

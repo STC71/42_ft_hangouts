@@ -3,17 +3,18 @@
 [![Android Activities](https://img.shields.io/badge/Android-Activities%20%26%20Application-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com)
 [![Programmatic UI](https://img.shields.io/badge/UI-100%25%20Kotlin%20Programmatic-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
 
-Este paquete contiene la clase personalizada de la aplicación (`HangoutsApplication`), las actividades de interfaz de usuario (`MainActivity` y `ConversationActivity`) y el receptor de estado de SMS (`SmsSentReceiver`).
+Este paquete contiene la clase personalizada de la aplicación (`HangoutsApplication`), las actividades de interfaz de usuario (`MainActivity` y `ConversationActivity`), el helper de la ventana modal de Ajustes (`SettingsDialogHelper`), el gestor de audio y opciones (`SoundManager`), el controlador de idiomas (`LocaleHelper`) y el receptor de estado de SMS (`SmsSentReceiver`).
 
 ---
 
 ## 📑 Tabla de Contenidos
 - [1. 🚀 Componentes del Paquete](#1--componentes-del-paquete)
-- [2. ⏱️ `HangoutsApplication.kt`: Control del Ciclo de Vida](#2-️-hangoutsapplicationkt-control-del-ciclo-de-vida)
-- [3. 👥 `MainActivity.kt`: Gestión de Contactos](#3--mainactivitykt-gestión-de-contactos)
-- [4. 💬 `ConversationActivity.kt`: Chat SMS](#4--conversationactivitykt-chat-sms)
-- [5. 📡 `SmsSentReceiver.kt`: Estado de Mensajes Sent](#5--smssentreceiverkt-estado-de-mensajes-sent)
-- [6. 🔗 Navegación e Interconexión](#6--navegación-e-interconexión)
+- [2. ⚙️ `SettingsDialogHelper.kt`: Panel Emergente de Ajustes](#2-️-settingsdialoghelperkt-panel-emergente-de-ajustes)
+- [3. 🎵 `SoundManager.kt`: Gestor de Efectos de Audio y Opciones](#3--soundmanagerkt-gestor-de-efectos-de-audio-y-opciones)
+- [4. ⏱️ `HangoutsApplication.kt`: Control del Ciclo de Vida](#4-️-hangoutsapplicationkt-control-del-ciclo-de-vida)
+- [5. 👥 `MainActivity.kt`: Gestión de Contactos](#5--mainactivitykt-gestión-de-contactos)
+- [6. 💬 `ConversationActivity.kt`: Chat SMS](#6--conversationactivitykt-chat-sms)
+- [7. 🔗 Navegación e Interconexión](#7--navegación-e-interconexión)
 
 ---
 
@@ -21,72 +22,75 @@ Este paquete contiene la clase personalizada de la aplicación (`HangoutsApplica
 
 | Clase | Tipo | Responsabilidad Principal |
 | :--- | :--- | :--- |
-| **`HangoutsApplication`** | `Application` | Mide la salida a segundo plano mediante `ActivityLifecycleCallbacks` y muestra un `Toast` al regresar. |
-| **`MainActivity`** | `Activity` | Muestra la lista de contactos, administra las acciones CRUD y solicita permiso de recepción de SMS. |
-| **`ConversationActivity`** | `Activity` | Presenta la conversación SMS con un contacto, valida la longitud del mensaje y lo envía. |
+| **`HangoutsApplication`** | `Application` | Mide la salida a segundo plano mediante `ActivityLifecycleCallbacks`, inicializa `SoundManager` y muestra un `Toast` localizado al regresar. |
+| **`MainActivity`** | `Activity` | Muestra la lista de contactos, administra las acciones CRUD, botón de Ajustes e interfaz programática. |
+| **`ConversationActivity`** | `Activity` | Presenta la conversación SMS, botón volver transparente, botón de Ajustes y burbujas adaptadas a Modo Noche. |
+| **`SettingsDialogHelper`** | `Object` | Genera la ventana emergente desplazable (`ScrollView`) con control de sonidos, vibración, Modo Noche y 10 idiomas en 2 filas. |
+| **`SoundManager`** | `Object` | Inicializa y reutiliza `SoundPool` para cinco efectos cortos; usa `MediaPlayer` para melodías y persiste preferencias de sonido y apariencia. |
+| **`LocaleHelper`** | `Object` | Aplica la configuración de idioma dinámicamente en tiempo de ejecución (Español predeterminado). |
 | **`SmsSentReceiver`** | `BroadcastReceiver` | Escucha la confirmación del sistema sobre si un SMS fue enviado con éxito o falló. |
 
 [⬆️ Volver arriba](#-paquete-principal--comft_hangouts)
 
 ---
 
-## 2. ⏱️ `HangoutsApplication.kt`: Control del Ciclo de Vida
+## 2. ⚙️ `SettingsDialogHelper.kt`: Panel Emergente de Ajustes
 
-Utiliza `registerActivityLifecycleCallbacks(this)` para realizar un seguimiento del número de actividades iniciadas (`startedActivities`). Cuando `startedActivities` llega a `0` y no se trata de una rotación de pantalla (`!activity.isChangingConfigurations`), guarda la marca de tiempo `System.currentTimeMillis()` en `SharedPreferences`.
-
-```kotlin
-private fun showLastBackgroundTime() {
-    val timestamp = preferences.getLong(KEY_LAST_BACKGROUND, 0L)
-    if (timestamp <= 0L) return
-
-    val formatter = DateFormat.getDateTimeInstance(
-        DateFormat.SHORT, DateFormat.MEDIUM, Locale.getDefault()
-    )
-    val formattedDate = formatter.format(Date(timestamp))
-    Toast.makeText(
-        applicationContext,
-        getString(R.string.last_background_message, formattedDate),
-        Toast.LENGTH_LONG
-    ).show()
-}
-```
+Construye una ventana modal emergente accesible desde el icono `ic_settings.png` situado a la derecha de la cabecera en todas las pantallas.
+- **Scrollable**: Envuelto en un `ScrollView` vertical para evitar cortes en orientación horizontal (*Landscape*).
+- **Controles**:
+  - Fila única de casillas para **Sonidos** y **Vibración**.
+  - Selector de modo de pantalla (**Modo Normal** vs **Modo Noche** `#121824`).
+  - Selector de 10 idiomas organizado en **2 filas de 5 botones**.
+- **Cierre Nativo**: Se cierra de forma natural al pulsar fuera de la ventana.
 
 [⬆️ Volver arriba](#-paquete-principal--comft_hangouts)
 
 ---
 
-## 3. 👥 `MainActivity.kt`: Gestión de Contactos
+## 3. 🎵 `SoundManager.kt`: Gestor de Efectos de Audio y Opciones
 
-Construye una interfaz gráfica totalmente en Kotlin puro sin inflar vistas XML.
-- **`createScreen()`**: Crea un `LinearLayout` vertical principal con cabecera personalizada, indicador numérico de contactos, mensaje para lista vacía, `ScrollView` y botón de adición.
-- **`refreshContacts()`**: Consulta `ContactRepository.getAll()` y genera las filas dinámicamente.
-- **`showContactForm()`**: Muestra un `AlertDialog` modal con campos de texto para crear o editar contactos.
-
-[⬆️ Volver arriba](#-paquete-principal--comft_hangouts)
-
----
-
-## 4. 💬 `ConversationActivity.kt`: Chat SMS
-
-- Recibe los extras `EXTRA_CONTACT_ID`, `EXTRA_CONTACT_NAME` y `EXTRA_CONTACT_PHONE` a través del `Intent`.
-- Diseña burbujas de chat diferenciadas por color y alineación:
-  - **Salientes (OUTGOING)**: Color azul claro (`0xFFDCEBFA`), alineación a la derecha (`Gravity.END`).
-  - **Entrantes (INCOMING)**: Color blanco (`0xFFFFFFFF`), alineación a la izquierda (`Gravity.START`).
-- Valida que el mensaje no exceda un solo segmento SMS mediante `SmsManager.getDefault().divideMessage(body).size > 1`.
+Inicializa `SoundPool` una sola vez y lo reutiliza para cinco efectos cortos:
+- `playSettings()`: Sonido de dial de ajustes (`sound_settings.wav`).
+- `playClick()`: Sonido de pulsación de botón (`sound_click.wav`).
+- `playSmsSent()`: Chime de SMS enviado (`sound_sms_sent.wav`).
+- `playSmsReceived()`: Notificación de SMS recibido (`sound_sms_received.wav`).
+- `playContactCreated()`: Fanfarria de contacto creado (`sound_contact_created.wav`).
 
 [⬆️ Volver arriba](#-paquete-principal--comft_hangouts)
 
 ---
 
-## 5. 📡 `SmsSentReceiver.kt`: Estado de Mensajes Sent
+## 4. ⏱️ `HangoutsApplication.kt`: Control del Ciclo de Vida
 
-Escucha el broadcast `com.ft_hangouts.SMS_SENT`. Extrae el ID del mensaje y actualiza su estado en SQLite a `SENT` (si `resultCode == Activity.RESULT_OK`) o a `FAILED`.
+Utiliza `registerActivityLifecycleCallbacks(this)` para detectar cuándo todas las
+actividades han pasado a segundo plano y guardar esa marca temporal. Al regresar,
+muestra un `Toast` localizado si existe una salida anterior registrada.
 
 [⬆️ Volver arriba](#-paquete-principal--comft_hangouts)
 
 ---
 
-## 6. 🔗 Navegación e Interconexión
+## 5. 👥 `MainActivity.kt`: Gestión de Contactos
+
+Construye una interfaz gráfica totalmente en Kotlin puro sin inflar vistas XML, adaptándose al Modo Noche y posicionando el icono de Ajustes a la derecha.
+
+[⬆️ Volver arriba](#-paquete-principal--comft_hangouts)
+
+---
+
+## 6. 💬 `ConversationActivity.kt`: Chat SMS
+
+Organiza la barra superior de cabecera con:
+- **Izquierda**: Botón volver transparente `ic_back.png` (`imgs/volver.png`).
+- **Centro**: Logotipo de 42 + Título de la conversación.
+- **Derecha**: Botón de Ajustes `ic_settings.png`.
+
+[⬆️ Volver arriba](#-paquete-principal--comft_hangouts)
+
+---
+
+## 7. 🔗 Navegación e Interconexión
 
 - 🏠 [**Volver al README Principal**](../../../../../../README.md)
 - 💡 [**Ver Detalles de Kotlin en este Paquete**](./Kotlin.md)

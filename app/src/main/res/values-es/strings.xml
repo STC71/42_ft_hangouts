@@ -1,5 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <!--
+    Traducciones al español. Android selecciona esta carpeta cuando la configuración
+    de idioma corresponde a es. Mantén los nombres y marcadores de formato alineados
+    con el catálogo base para que las referencias Kotlin sigan resolviéndose.
+    -->
     <string name="app_name">ft_hangouts</string>
     <string name="welcome_message">ft_hangouts\n\nProyecto nativo de Android\n\n42 Málaga</string>
     <string name="contacts">Contactos</string>
@@ -50,6 +55,9 @@
     <string name="sms_status_sent">Enviado</string>
     <string name="sms_status_failed">Error de envío</string>
     <string name="sms_received_label">Recibido</string>
+    <string name="message_participants">%1$s → %2$s</string>
+    <string name="message_metadata">%1$s\n%2$s · %3$s</string>
+    <string name="you">Tú</string>
     <string name="last_background_message">La última vez que saliste de ft_hangouts fue el %1$s.</string>
     <string name="select_language">Idioma</string>
     <string name="back_button">← Volver</string>

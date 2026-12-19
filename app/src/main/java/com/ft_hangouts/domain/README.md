@@ -41,7 +41,8 @@ data class Contact(
     val address: String = "",
     val notes: String = "",
     val createdAt: Long = 0,
-    val updatedAt: Long = 0
+    val updatedAt: Long = 0,
+    val photoPath: String = ""
 )
 ```
 

@@ -22,6 +22,8 @@ Todas las propiedades de los modelos de dominio (`Contact` y `Message`) se decla
 data class Message(
     val id: Long = 0,
     val contactId: Long,
+    val sender: String,
+    val recipient: String,
     val body: String,
     val timestamp: Long,
     val direction: MessageDirection,
@@ -30,8 +32,8 @@ data class Message(
 ```
 
 ### Beneficios:
-- **Thread Safety**: Al ser inmutables, las instancias pueden compartirse entre hilos sin riesgo de condiciones de carrera (*Race Conditions*).
-- **Consistencia**: No es posible alterar el estado interno de un mensaje o contacto una vez instanciado.
+- **Menos cambios accidentales**: al usar `val`, no se reasignan las propiedades de una instancia después de construirla.
+- **Nota sobre concurrencia**: esta inmutabilidad ayuda a compartir estos modelos, pero no garantiza por sí sola que cualquier objeto sea seguro entre hilos; también importan los tipos contenidos y cómo se usan.
 
 [⬆️ Volver arriba](#-kotlin-en-la-capa-de-dominio--comft_hangoutsdomain)
 
@@ -39,7 +41,7 @@ data class Message(
 
 ## 2. ⚙️ Valores por Defecto y Flexibilidad
 
-Las clases de datos incluyen valores por defecto para campos opcionales (`lastName = ""`, `email = ""`, `status = "PENDING"`). Esto evita la proliferación de constructores recargados típicos de lenguajes como Java.
+Las clases de datos incluyen valores por defecto para campos opcionales (`lastName = ""`, `email = ""`, `photoPath = ""`, `status = "PENDING"`). Por ejemplo, al crear un contacto sin foto, no hay que proporcionar una ruta vacía manualmente; se mantiene un constructor principal claro.
 
 [⬆️ Volver arriba](#-kotlin-en-la-capa-de-dominio--comft_hangoutsdomain)
 

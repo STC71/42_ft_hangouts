@@ -1,5 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <!--
+    한국어 번역 리소스입니다. Android는 언어가 ko일 때 이 폴더의 문자열을 선택합니다.
+    리소스 이름과 형식 자리표시자(%1$s, %1$d)는 기본 카탈로그와 일치해야 합니다.
+    -->
     <string name="app_name">ft_hangouts</string>
     <string name="welcome_message">ft_hangouts\n\nAndroid 네이티브 프로젝트\n\n42 Málaga</string>
     <string name="contacts">연락처</string>
@@ -49,6 +53,9 @@
     <string name="sms_status_sent">전송됨</string>
     <string name="sms_status_failed">전송 실패</string>
     <string name="sms_received_label">수신됨</string>
+    <string name="message_participants">%1$s → %2$s</string>
+    <string name="message_metadata">%1$s\n%2$s · %3$s</string>
+    <string name="you">나</string>
     <string name="last_background_message">마지막으로 ft_hangouts를 나간 시간: %1$s.</string>
     <string name="select_language">언어</string>
     <string name="back_button">← 뒤로</string>

@@ -1,5 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <!--
+    日本語リソース。Android は言語が ja のとき、このフォルダーの文字列を選択します。
+    リソース名と書式プレースホルダー（%1$s、%1$d）は基本カタログと一致させてください。
+    -->
     <string name="app_name">ft_hangouts</string>
     <string name="welcome_message">ft_hangouts\n\nAndroidネイティブプロジェクト\n\n42 Málaga</string>
     <string name="contacts">連絡先</string>
@@ -49,6 +53,9 @@
     <string name="sms_status_sent">送信済み</string>
     <string name="sms_status_failed">送信エラー</string>
     <string name="sms_received_label">受信</string>
+    <string name="message_participants">%1$s → %2$s</string>
+    <string name="message_metadata">%1$s\n%2$s · %3$s</string>
+    <string name="you">あなた</string>
     <string name="last_background_message">最後にft_hangoutsを離れた時間: %1$s。</string>
     <string name="select_language">言語</string>
     <string name="back_button">← 戻る</string>

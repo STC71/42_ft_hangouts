@@ -176,10 +176,11 @@ echo "[OK] La aplicación se ha instalado correctamente en el teléfono."
 # ---------------------------------------------------------------------------
 
 echo
-echo "[6/7] Otorgando permisos de SMS y Vibración en el teléfono..."
+echo "[6/7] Otorgando permisos de SMS, llamadas y vibración en el teléfono..."
 
 "$ADB" -s "$PHYSICAL_DEVICE" shell pm grant "$PACKAGE_NAME" android.permission.RECEIVE_SMS 2>/dev/null || true
 "$ADB" -s "$PHYSICAL_DEVICE" shell pm grant "$PACKAGE_NAME" android.permission.SEND_SMS 2>/dev/null || true
+"$ADB" -s "$PHYSICAL_DEVICE" shell pm grant "$PACKAGE_NAME" android.permission.CALL_PHONE 2>/dev/null || true
 "$ADB" -s "$PHYSICAL_DEVICE" shell pm grant "$PACKAGE_NAME" android.permission.VIBRATE 2>/dev/null || true
 
 echo "[OK] Permisos otorgados correctamente."

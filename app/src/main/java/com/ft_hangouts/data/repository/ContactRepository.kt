@@ -1,5 +1,13 @@
 package com.ft_hangouts.data.repository
 
+/*
+ * REPOSITORIO DE CONTACTOS
+ *
+ * Traduce entre objetos Contact del dominio y filas SQLite. Las actividades no
+ * escriben SQL directamente: le llaman al repositorio y este transforma
+ * propiedades en ContentValues o filas del cursor. Es una capa equivalente a
+ * una ventanilla que recibe datos de una forma y los entrega de otra.
+ */
 import android.content.ContentValues
 import android.content.Context
 import com.ft_hangouts.data.database.DatabaseContract
@@ -35,6 +43,8 @@ class ContactRepository(context: Context) {
         val contacts = mutableListOf<Contact>()
         val db = helper.readableDatabase
 
+        // The null projection selects every column. The cursor indices below
+        // follow the CREATE TABLE order in DatabaseHelper.createContactsTable().
         db.query(
             DatabaseContract.Contacts.TABLE,
             null,

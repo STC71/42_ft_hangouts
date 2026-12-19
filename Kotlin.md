@@ -1,4 +1,6 @@
-# 💡 KOTLIN ARCHITECTURE & TECHNICAL DEEP-DIVE — ft_hangouts
+<p align="center">
+  <img src="./imgs/banner_kotlin.png" alt="💡 KOTLIN ARCHITECTURE & TECHNICAL DEEP-DIVE — ft_hangouts" width="100%">
+</p>
 
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.3.20-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![JVM](https://img.shields.io/badge/JVM%20Target-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://www.oracle.com/java/)
@@ -9,22 +11,38 @@ Este documento ofrece un análisis técnico y didáctico profundo de las **carac
 ---
 
 ## 📑 Tabla de Contenidos
+- [📑 Tabla de Contenidos](#-tabla-de-contenidos)
 - [1. 🎯 Resumen Arquitectónico](#1--resumen-arquitectónico)
 - [2. 💡 Idiomas y Funcionalidades Clave de Kotlin](#2--idiomas-y-funcionalidades-clave-de-kotlin)
-  - [2.1 Null Safety y Programación Defensiva (`firstOrNull()`, `?:`, `orEmpty()`)](#21-null-safety-y-programación-defensiva-firstornull---orempty)
+  - [2.1 Null Safety y Programación Defensiva (`firstOrNull()`, `?:`, `orEmpty()`)](#21-null-safety-y-programación-defensiva-firstornull--orempty)
+    - [Código de Ejemplo de `SmsReceiver.kt`:](#código-de-ejemplo-de-smsreceiverkt)
+    - [Explicación Didáctica Detallada:](#explicación-didáctica-detallada)
   - [2.2 Data Classes e Inmutabilidad con `.copy()`](#22-data-classes-e-inmutabilidad-con-copy)
+    - [Código de Ejemplo de `Contact.kt`:](#código-de-ejemplo-de-contactkt)
+    - [Explicación Didáctica Detallada:](#explicación-didáctica-detallada-1)
   - [2.3 Funciones de Alcance / Scope Functions (`apply`, `use`, `run`)](#23-funciones-de-alcance--scope-functions-apply-use-run)
+    - [Código de Ejemplo de `MainActivity.kt`:](#código-de-ejemplo-de-mainactivitykt)
+    - [Explicación Didáctica Detallada:](#explicación-didáctica-detallada-2)
   - [2.4 Inicialización Perezosa (`by lazy`)](#24-inicialización-perezosa-by-lazy)
+    - [Código de Ejemplo de `HangoutsApplication.kt`:](#código-de-ejemplo-de-hangoutsapplicationkt)
+    - [Explicación Didáctica Detallada:](#explicación-didáctica-detallada-3)
   - [2.5 Enums y Estados de Dominio Tipados (`MessageDirection`)](#25-enums-y-estados-de-dominio-tipados-messagedirection)
+    - [Código de Ejemplo de `Message.kt`:](#código-de-ejemplo-de-messagekt)
+    - [Explicación Didáctica Detallada:](#explicación-didáctica-detallada-4)
   - [2.6 Objetos Singleton y Contratos (`DatabaseContract`)](#26-objetos-singleton-y-contratos-databasecontract)
+    - [Código de Ejemplo de `DatabaseContract.kt`:](#código-de-ejemplo-de-databasecontractkt)
+    - [Explicación Didáctica Detallada:](#explicación-didáctica-detallada-5)
   - [2.7 Companion Objects y Constantes Estáticas](#27-companion-objects-y-constantes-estáticas)
+    - [Código de Ejemplo de `ConversationActivity.kt`:](#código-de-ejemplo-de-conversationactivitykt)
 - [3. 🎨 Paradigma de Construcción de UI 100% Programática](#3--paradigma-de-construcción-de-ui-100-programática)
   - [3.1 Eliminando la Inflación XML](#31-eliminando-la-inflación-xml)
   - [3.2 Jerarquías de Vistas y LayoutParams Programáticos](#32-jerarquías-de-vistas-y-layoutparams-programáticos)
   - [3.3 Cálculo Dinámico de Densidad de Píxeles (`dp`)](#33-cálculo-dinámico-de-densidad-de-píxeles-dp)
-- [4. 🗄️ Capa de Acceso a Datos y Cierre Automático con `.use`](#4--capa-de-acceso-a-datos-y-cierre-automático-con-use)
+- [4. 🗄️ Capa de Acceso a Datos y Cierre Automático con `.use`](#4-️-capa-de-acceso-a-datos-y-cierre-automático-con-use)
   - [4.1 Gestión de Cursors y Recursos con `.use`](#41-gestión-de-cursors-y-recursos-con-use)
-- [5. ⏱️ Ciclo de Vida y Concurrencia Asíncrona](#5--ciclo-de-vida-y-concurrencia-asíncrona)
+    - [Código de Ejemplo de `ContactRepository.kt`:](#código-de-ejemplo-de-contactrepositorykt)
+    - [Explicación Didáctica Detallada:](#explicación-didáctica-detallada-6)
+- [5. ⏱️ Ciclo de Vida y Concurrencia Asíncrona](#5-️-ciclo-de-vida-y-concurrencia-asíncrona)
   - [5.1 Callback Global de Ciclo de Vida (`ActivityLifecycleCallbacks`)](#51-callback-global-de-ciclo-de-vida-activitylifecyclecallbacks)
   - [5.2 Receptores no Bloqueantes con `goAsync()`](#52-receptores-no-bloqueantes-con-goasync)
   - [5.3 Algoritmo de Normalización Numérica](#53-algoritmo-de-normalización-numérica)
@@ -90,7 +108,8 @@ data class Contact(
     val address: String = "",
     val notes: String = "",
     val createdAt: Long = 0,
-    val updatedAt: Long = 0
+    val updatedAt: Long = 0,
+    val photoPath: String = ""
 )
 ```
 
@@ -176,7 +195,7 @@ La palabra clave **`object`** en Kotlin declara e instanciar al mismo tiempo una
 ```kotlin
 object DatabaseContract {
     const val DATABASE_NAME = "ft_hangouts.db"
-    const val DATABASE_VERSION = 1
+    const val DATABASE_VERSION = 2
 
     object Contacts {
         const val TABLE = "contacts"

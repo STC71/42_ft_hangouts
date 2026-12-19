@@ -1,5 +1,11 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <!--
+    Catálogo base de textos. Android utiliza estos recursos cuando no hay una
+    variante más específica para el idioma activo. Los nombres son identificadores
+    referenciados desde Kotlin como R.string.nombre; conserva los marcadores de
+    formato (%1$s, %1$d, etc.) en todas las traducciones correspondientes.
+    -->
     <string name="app_name">ft_hangouts</string>
     <string name="welcome_message">ft_hangouts\n\nNative Android project\n\n42 Málaga</string>
     <string name="contacts">Contacts</string>
@@ -50,6 +56,9 @@
     <string name="sms_status_sent">Sent</string>
     <string name="sms_status_failed">Sending error</string>
     <string name="sms_received_label">Received</string>
+    <string name="message_participants">%1$s → %2$s</string>
+    <string name="message_metadata">%1$s\n%2$s · %3$s</string>
+    <string name="you">You</string>
     <string name="last_background_message">The last time you left ft_hangouts was %1$s.</string>
     <string name="select_language">Language</string>
     <string name="back_button">← Back</string>

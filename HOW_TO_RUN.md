@@ -1,27 +1,38 @@
-# 🚀 GUÍA COMPLETA DE EJECUCIÓN — ft_hangouts
+<p align="center">
+  <img src="./imgs/banner_run.png" alt="🚀 GUÍA COMPLETA DE EJECUCIÓN — ft_hangouts" width="100%">
+</p>
 
 [![Android Studio](https://img.shields.io/badge/Android%20Studio-2026.2.2%20(Rabbit%202)-3DDC84?style=for-the-badge&logo=androidstudio&logoColor=white)](https://developer.android.com/studio)
 [![Gradle](https://img.shields.io/badge/Gradle-8.13-02303A?style=for-the-badge&logo=gradle&logoColor=white)](https://gradle.org)
 [![ADB](https://img.shields.io/badge/ADB-Android%20Debug%20Bridge-black?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com/tools/adb)
 
-Esta guía detalla paso a paso cómo compilar, instalar, ejecutar y probar **ft_hangouts** utilizando los scripts de automatización divulgativos del proyecto:
+Esta guía detalla cómo compilar, instalar, ejecutar y probar **ft_hangouts**:
 1. 🖥️ **Lanzamiento en Emulador de Android**: Mediante `./run_emulator.sh` o Android Studio.
 2. 📱 **Despliegue Automático en Móvil Físico**: Mediante el script automatizado `./run_android.sh`.
+3. 🧰 **Consola de Desarrollo y Evaluación**: Mediante `./run_utils.sh`.
 
 ---
 
 ## 📑 Tabla de Contenidos
+- [📑 Tabla de Contenidos](#-tabla-de-contenidos)
 - [1. ⚙️ Requisitos Previos del Sistema](#1-️-requisitos-previos-del-sistema)
 - [2. 🖥️ Ejecución mediante `./run_emulator.sh` o Android Studio](#2-️-ejecución-mediante-run_emulatorsh-o-android-studio)
+  - [Opción A: Mediante el Lanzador Automatizado (`./run_emulator.sh`)](#opción-a-mediante-el-lanzador-automatizado-run_emulatorsh)
+  - [Opción B: Desde el entorno gráfico Android Studio](#opción-b-desde-el-entorno-gráfico-android-studio)
 - [3. 📱 Despliegue Automático en Móvil Físico (`./run_android.sh`)](#3--despliegue-automático-en-móvil-físico-run_androidsh)
-- [4. 🧪 Pruebas de Funcionalidades y Permisos](#4--pruebas-de-funcionalidades-y-permisos)
-  - [4.1 Permisos de SMS en Tiempo de Ejecución](#41-permisos-de-sms-en-tiempo-de-ejecución)
-  - [4.2 Simulación de SMS Entrantes con ADB](#42-simulación-de-sms-entrantes-con-adb)
-  - [4.3 Mensajería Bidireccional entre dos Emuladores](#43-mensajería-bidireccional-entre-dos-emuladores)
-  - [4.4 Verificación del Ciclo de Vida y Toast Localizado](#44-verificación-del-ciclo-de-vida-y-toast-localizado)
-- [5. 🔍 Inspección de la Base de Datos SQLite con `run-as`](#5--inspección-de-la-base-de-datos-sqlite-con-run-as)
-- [6. 🛠️ Solución de Problemas Frecuentes](#6-️-solución-de-problemas-frecuentes)
-- [7. 🔗 Enlaces a la Documentación del Proyecto](#7--enlaces-a-la-documentación-del-proyecto)
+  - [Paso 1: Preparación Rápida del Móvil](#paso-1-preparación-rápida-del-móvil)
+  - [Paso 2: Ejecutar el Desplegador Automatizado](#paso-2-ejecutar-el-desplegador-automatizado)
+- [4. 🧰 Consola de Desarrollo (`./run_utils.sh`)](#4--consola-de-desarrollo-run_utilssh)
+- [5. 🧪 Pruebas de Funcionalidades y Permisos](#5--pruebas-de-funcionalidades-y-permisos)
+  - [5.1 Permisos de SMS en Tiempo de Ejecución](#51-permisos-de-sms-en-tiempo-de-ejecución)
+  - [5.2 Simulación de SMS Entrantes con ADB](#52-simulación-de-sms-entrantes-con-adb)
+  - [5.3 Mensajería Bidireccional entre dos Emuladores](#53-mensajería-bidireccional-entre-dos-emuladores)
+  - [5.4 Verificación del Ciclo de Vida y Toast Localizado](#54-verificación-del-ciclo-de-vida-y-toast-localizado)
+- [6. 🔍 Inspección de la Base de Datos SQLite con `run-as`](#6--inspección-de-la-base-de-datos-sqlite-con-run-as)
+- [7. 🛠️ Solución de Problemas Frecuentes](#7-️-solución-de-problemas-frecuentes)
+  - [❓ P: `./run_android.sh` devuelve "No se ha detectado ningún teléfono móvil físico".](#-p-run_androidsh-devuelve-no-se-ha-detectado-ningún-teléfono-móvil-físico)
+  - [❓ P: ¿Cómo restablecer la aplicación y borrar la base de datos por completo?](#-p-cómo-restablecer-la-aplicación-y-borrar-la-base-de-datos-por-completo)
+- [8. 🔗 Enlaces a la Documentación del Proyecto](#8--enlaces-a-la-documentación-del-proyecto)
 
 ---
 
@@ -35,6 +46,11 @@ Esta guía detalla paso a paso cómo compilar, instalar, ejecutar y probar **ft_
 | **Gradle Wrapper** | Gradle 8.13 | **Gradle 8.13** (Incluido) |
 | **Kotlin Plugin** | Kotlin 2.3.20 | **Kotlin 2.3.20** |
 | **Scripts Automatizados** | Bash shell | **`./run_emulator.sh`** y **`./run_android.sh`** |
+
+`compileSdk` (API 36), `targetSdk` (API 35) y `minSdk` (API 23) cumplen funciones
+distintas: el primero determina las APIs disponibles al compilar; el segundo la
+versión de comportamiento de Android a la que declara compatibilidad la app; el
+tercero la versión mínima donde puede instalarse.
 
 [⬆️ Volver arriba](#-guía-completa-de-ejecución--ft_hangouts)
 
@@ -74,31 +90,57 @@ chmod +x run_android.sh
 ./run_android.sh
 ```
 
-El script guiará el proceso paso a paso:
+El script guía el proceso paso a paso:
 1. Localiza el SDK y ADB en tu sistema.
 2. Escanea la conexión con tu smartphone físico (mostrando marca, modelo e ID).
-3. Compila el ejecutable APK Debug.
-4. Instala la app en tu teléfono.
-5. Otorga automáticamente los permisos requeridos (`RECEIVE_SMS`, `SEND_SMS`, `VIBRATE`).
-6. Inicia `MainActivity` en la pantalla de tu móvil.
+3. Ejecuta `clean assembleDebug` y genera el APK Debug. `clean` elimina salidas
+   de compilación anteriores dentro del proyecto; no borra los datos instalados
+   de la app ni la base de datos del teléfono.
+4. Instala la app y solicita a ADB que otorgue permisos SMS y vibración. El script
+   tolera fallos de esas concesiones, así que comprueba los permisos en Android
+   si una función no está disponible.
+5. Inicia `MainActivity` en la pantalla de tu móvil.
 
 [⬆️ Volver arriba](#-guía-completa-de-ejecución--ft_hangouts)
 
 ---
 
-## 4. 🧪 Pruebas de Funcionalidades y Permisos
+## 4. 🧰 Consola de Desarrollo (`./run_utils.sh`)
 
-### 4.1 Permisos de SMS en Tiempo de Ejecución
+El menú interactivo reúne tareas de desarrollo y evaluación:
+
+```bash
+chmod +x run_utils.sh
+./run_utils.sh
+```
+
+Desde el menú se puede compilar, verificar el APK, preparar el emulador,
+instalar en un dispositivo, simular un SMS, consultar logs y ejecutar
+diagnósticos. Las acciones solicitan confirmación antes de proceder.
+
+La consola declara que no ejecuta `gradle clean`, no borra datos ni snapshots,
+y que SQLite se consulta en modo de lectura. La sincronización de publicación
+es manual, muestra una simulación y no utiliza `rsync --delete`; aun así, revisa
+la operación propuesta antes de confirmarla.
+
+[⬆️ Volver arriba](#-guía-completa-de-ejecución--ft_hangouts)
+
+---
+
+## 5. 🧪 Pruebas de Funcionalidades y Permisos
+
+### 5.1 Permisos de SMS en Tiempo de Ejecución
 - **Otorgar mediante ADB directamente**:
   ```bash
   adb shell pm grant com.ft_hangouts android.permission.RECEIVE_SMS
   adb shell pm grant com.ft_hangouts android.permission.SEND_SMS
+  adb shell pm grant com.ft_hangouts android.permission.CALL_PHONE
   adb shell pm grant com.ft_hangouts android.permission.VIBRATE
   ```
 
 ---
 
-### 4.2 Simulación de SMS Entrantes con ADB
+### 5.2 Simulación de SMS Entrantes con ADB
 Puedes simular el envío de un SMS desde cualquier número hacia tu dispositivo o emulador:
 
 ```bash
@@ -106,21 +148,25 @@ adb emu sms send +34612345678 "¡Hola! Este es un mensaje de prueba para ft_hang
 ```
 
 **Comportamiento esperado**:
-1. `SmsReceiver` intercepta el mensaje asíncronamente.
-2. Se activa la vibración de doble pulso y la notificación sonora `sound_sms_received.wav`.
+1. Android entrega el broadcast `SMS_RECEIVED` a `SmsReceiver`, que procesa y
+   guarda el mensaje en segundo plano.
+2. Si la opción de vibración está activa, se activa el patrón háptico; se reproduce
+   `sound_sms_received.wav` si el sonido está habilitado.
 3. Si el número no existe, crea un nuevo contacto automáticamente activando la fanfarria festiva `sound_contact_created.wav`.
 
 ---
 
-### 4.3 Mensajería Bidireccional entre dos Emuladores
+### 5.3 Mensajería Bidireccional entre dos Emuladores
 1. Inicia dos emuladores simultáneamente (`emulator-5554` y `emulator-5556`).
 2. En `emulator-5554`, crea un contacto con el número `5556`.
-3. Entra al chat y envía un mensaje.
-4. El mensaje llegará en tiempo real a la segunda instancia virtual.
+3. Entra al chat y envía un mensaje al número virtual del otro emulador.
+4. La recepción depende de que ambos emuladores estén iniciados y de que la
+   configuración de SMS virtual esté operativa; no representa una garantía de
+   entrega en una red móvil real.
 
 ---
 
-### 4.4 Verificación del Ciclo de Vida y Toast Localizado
+### 5.4 Verificación del Ciclo de Vida y Toast Localizado
 1. Abre `ft_hangouts`.
 2. Manda la app a segundo plano con el botón **Inicio** (*Home*) o mediante ADB:
    ```bash
@@ -131,14 +177,15 @@ adb emu sms send +34612345678 "¡Hola! Este es un mensaje de prueba para ft_hang
    ```bash
    adb shell am start -n com.ft_hangouts/.MainActivity
    ```
-5. **Resultado esperado**: Se mostrará un aviso flotante (`Toast`) en el idioma activo (por defecto Español):
-   > *"La última vez que saliste de ft_hangouts fue el DD/MM/AA HH:MM:SS."*
+5. **Resultado esperado**: Si la app había guardado una salida previa a segundo
+   plano, mostrará un `Toast` con esa fecha en el idioma activo. En el primer inicio
+   no existe todavía una marca de tiempo que mostrar.
 
 [⬆️ Volver arriba](#-guía-completa-de-ejecución--ft_hangouts)
 
 ---
 
-## 5. 🔍 Inspección de la Base de Datos SQLite con `run-as`
+## 6. 🔍 Inspección de la Base de Datos SQLite con `run-as`
 
 Para acceder a la base de datos relacional mediante ADB utilizando **`run-as`**:
 
@@ -160,7 +207,7 @@ sqlite> .exit
 
 ---
 
-## 6. 🛠️ Solución de Problemas Frecuentes
+## 7. 🛠️ Solución de Problemas Frecuentes
 
 ### ❓ P: `./run_android.sh` devuelve "No se ha detectado ningún teléfono móvil físico".
 - **Respuesta**: Asegúrate de que el cable USB transmite datos y de haber aceptado la ventana emergente *"¿Permitir depuración por USB?"* en la pantalla del smartphone.
@@ -175,7 +222,7 @@ sqlite> .exit
 
 ---
 
-## 7. 🔗 Enlaces a la Documentación del Proyecto
+## 8. 🔗 Enlaces a la Documentación del Proyecto
 
 - 📖 [**README.md**](./README.md) — Visión general del proyecto, características y arquitectura.
 - 💡 [**Kotlin.md**](./Kotlin.md) — Guía detallada sobre la sintaxis de Kotlin 2.3.20.

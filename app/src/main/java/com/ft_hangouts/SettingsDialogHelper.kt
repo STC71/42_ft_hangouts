@@ -1,5 +1,13 @@
 package com.ft_hangouts
 
+/*
+ * CONSTRUCTOR PROGRAMÁTICO DEL PANEL DE AJUSTES
+ *
+ * No utiliza un archivo layout XML: crea views, contenedores y el diálogo
+ * mediante Kotlin. Cada cambio se guarda con preferencias compartidas y, si hace
+ * falta reconstruir la pantalla, el callback de recreación actualiza los colores
+ * o el idioma sin perder el estado técnico relevante.
+ */
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
@@ -16,10 +24,13 @@ import android.widget.TextView
 
 object SettingsDialogHelper {
 
+    // Los cambios de tema/idioma recrean la Activity y destruyen el diálogo.
+    // Esta marca de un solo uso permite volver a mostrarlo tras recrearla.
     var autoReopenSettings = false
 
     fun checkAndReopenIfNeeded(activity: Activity, onThemeOrLangChanged: () -> Unit) {
         if (autoReopenSettings) {
+            // Consumir la marca antes de abrir evita reaperturas repetidas.
             autoReopenSettings = false
             show(activity, onThemeOrLangChanged)
         }

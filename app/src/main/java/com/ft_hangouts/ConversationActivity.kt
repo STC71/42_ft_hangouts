@@ -1,6 +1,17 @@
 package com.ft_hangouts
 
+/*
+ * PANTALLA DE CONVERSACIÓN
+ *
+ * Recibe el identificador del contacto por Intent y muestra su historial.
+ * Dibuja la interfaz mediante vistas Kotlin, distingue mensajes entrantes y
+ * salientes y usa SmsManager para enviar nuevos mensajes.
+ *
+ * El receptor de estado no crea una interfaz nueva: solicita una lectura del
+ * historial para reflejar SENT o FAILED en el mismo panel de conversación.
+ */
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -86,6 +97,7 @@ class ConversationActivity : Activity() {
         refreshMessages()
     }
 
+    @SuppressLint("UnspecifiedRegisterReceiverFlag")
     override fun onStart() {
         super.onStart()
         if (!smsStatusReceiverRegistered) {
@@ -278,6 +290,8 @@ class ConversationActivity : Activity() {
     }
 
     private fun requestSendPermissionIfNeeded() {
+        // El envío solo comienza tras comprobar el permiso; si falta, Android
+        // lo solicita y el callback decidirá si reanudar la operación.
         if (checkSelfPermission(Manifest.permission.SEND_SMS) ==
             PackageManager.PERMISSION_GRANTED
         ) {
@@ -314,6 +328,8 @@ class ConversationActivity : Activity() {
             Toast.makeText(this, R.string.message_empty, Toast.LENGTH_SHORT).show()
             return
         }
+        // La interfaz admite un único segmento SMS. Se valida con la misma API
+        // del sistema que se usa para enviar, antes de guardar el mensaje.
         if (SmsManager.getDefault().divideMessage(body).size > 1) {
             Toast.makeText(this, R.string.sms_too_long, Toast.LENGTH_LONG).show()
             return
@@ -330,6 +346,8 @@ class ConversationActivity : Activity() {
                 direction = MessageDirection.OUTGOING,
                 status = "PENDING"
             )
+            // Se guarda primero como PENDING para mostrarlo enseguida; el
+            // resultado asíncrono del sistema actualizará después ese estado.
             messageId = withMessageRepository { it.insert(message) }
 
             val sentIntent = Intent(this, SmsSentReceiver::class.java).apply {
@@ -338,6 +356,7 @@ class ConversationActivity : Activity() {
             }
             val pendingIntent = PendingIntent.getBroadcast(
                 this,
+                // El ID de fila distingue los PendingIntent de mensajes distintos.
                 messageId.toInt(),
                 sentIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -349,6 +368,9 @@ class ConversationActivity : Activity() {
             messageInput.text.clear()
             refreshMessages()
         } catch (exception: Exception) {
+            // Los errores propagados durante la preparación o el envío se
+            // reflejan como FAILED; Android informa el resultado normal mediante
+            // SmsSentReceiver.
             if (messageId > 0) {
                 withMessageRepository {
                     it.updateStatus(messageId, "FAILED")
@@ -360,6 +382,8 @@ class ConversationActivity : Activity() {
     }
 
     private fun refreshMessages() {
+        // Rebuild from persisted state so both initial loads and send-result
+        // broadcasts display the same authoritative conversation history.
         val messages = withMessageRepository { it.getConversation(contactId) }
         messagesLayout.removeAllViews()
         if (messages.isEmpty()) {
@@ -405,8 +429,28 @@ class ConversationActivity : Activity() {
             "RECEIVED" -> getString(R.string.sms_received_label)
             else -> getString(R.string.sms_status_pending)
         }
+        val sender = if (outgoing) {
+            getString(R.string.you)
+        } else {
+            contactName
+        }
+        val recipient = if (outgoing) {
+            contactName
+        } else {
+            getString(R.string.you)
+        }
+        val participants = getString(
+            R.string.message_participants,
+            sender,
+            recipient
+        )
         val metadata = TextView(this).apply {
-            text = "$date · $status"
+            text = getString(
+                R.string.message_metadata,
+                participants,
+                date,
+                status
+            )
             textSize = 11f
             setTextColor(subTextColor)
             gravity = Gravity.END
@@ -429,6 +473,7 @@ class ConversationActivity : Activity() {
         return try {
             operation(repository)
         } finally {
+            // Cierra la conexión incluso si falla la operación solicitada.
             repository.close()
         }
     }

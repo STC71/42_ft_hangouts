@@ -1,5 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <!--
+    ترجمات عربية يختارها Android عند ضبط اللغة ar. حافظ على أسماء الموارد
+    وعناصر التنسيق النائبة (%1$s و%1$d) مطابقة للكتالوج الأساسي.
+    -->
     <string name="app_name">ft_hangouts</string>
     <string name="welcome_message">ft_hangouts\n\nمشروع أندرويد أصلي\n\n42 Málaga</string>
     <string name="contacts">جهات الاتصال</string>
@@ -49,6 +53,9 @@
     <string name="sms_status_sent">تم الإرسال</string>
     <string name="sms_status_failed">خطأ في الإرسال</string>
     <string name="sms_received_label">مستلمة</string>
+    <string name="message_participants">%1$s → %2$s</string>
+    <string name="message_metadata">%1$s\n%2$s · %3$s</string>
+    <string name="you">أنت</string>
     <string name="last_background_message">كانت آخر مرة غادرت فيها ft_hangouts هي %1$s.</string>
     <string name="select_language">اللغة</string>
     <string name="back_button">→ رجوع</string>
