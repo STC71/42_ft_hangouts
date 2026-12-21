@@ -1,17 +1,6 @@
 package com.ft_hangouts
 
-/*
- * PANTALLA DE CONVERSACIÓN
- *
- * Recibe el identificador del contacto por Intent y muestra su historial.
- * Dibuja la interfaz mediante vistas Kotlin, distingue mensajes entrantes y
- * salientes y usa SmsManager para enviar nuevos mensajes.
- *
- * El receptor de estado no crea una interfaz nueva: solicita una lectura del
- * historial para reflejar SENT o FAILED en el mismo panel de conversación.
- */
 import android.Manifest
-import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -37,6 +26,7 @@ import android.widget.Toast
 import com.ft_hangouts.data.repository.MessageRepository
 import com.ft_hangouts.domain.model.Message
 import com.ft_hangouts.domain.model.MessageDirection
+import com.ft_hangouts.receiver.SmsReceiver
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -57,14 +47,18 @@ class ConversationActivity : Activity() {
     private var textColor = 0xFF202124.toInt()
     private var subTextColor = 0xFF667085.toInt()
 
-    private var smsStatusReceiverRegistered = false
-
-    private val smsStatusReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action == SmsSentReceiver.ACTION_SMS_STATUS_UPDATED &&
-                ::messagesLayout.isInitialized
-            ) {
-                refreshMessages()
+    private val liveUpdateReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent == null) return
+            val action = intent.action
+            if (action == SmsReceiver.ACTION_SMS_RECEIVED_EVENT ||
+                action == SmsSentReceiver.ACTION_SMS_STATUS_UPDATED) {
+                val eventContactId = intent.getLongExtra(SmsReceiver.EXTRA_CONTACT_ID, -1)
+                if (eventContactId == -1L || eventContactId == contactId) {
+                    runOnUiThread {
+                        refreshMessages()
+                    }
+                }
             }
         }
     }
@@ -87,7 +81,7 @@ class ConversationActivity : Activity() {
 
         isNight = SoundManager.getThemeMode(this) == "NIGHT"
         screenBackground = if (isNight) 0xFF121824.toInt() else 0xFFF4F6F8.toInt()
-        headerBlue = SoundManager.getHeaderColor(this)
+        headerBlue = if (isNight) 0xFF0F172A.toInt() else 0xFF24364B.toInt()
         incomingBubbleColor = if (isNight) 0xFF1E293B.toInt() else 0xFFFFFFFF.toInt()
         outgoingBubbleColor = if (isNight) 0xFF1E3A8A.toInt() else 0xFFDCEBFA.toInt()
         textColor = if (isNight) 0xFFF8FAFC.toInt() else 0xFF202124.toInt()
@@ -97,39 +91,32 @@ class ConversationActivity : Activity() {
         refreshMessages()
     }
 
-    @SuppressLint("UnspecifiedRegisterReceiverFlag")
-    override fun onStart() {
-        super.onStart()
-        if (!smsStatusReceiverRegistered) {
-            val filter = IntentFilter(SmsSentReceiver.ACTION_SMS_STATUS_UPDATED)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                registerReceiver(
-                    smsStatusReceiver,
-                    filter,
-                    Context.RECEIVER_NOT_EXPORTED
-                )
-            } else {
-                @Suppress("DEPRECATION")
-                registerReceiver(smsStatusReceiver, filter)
-            }
-            smsStatusReceiverRegistered = true
-        }
-    }
-
-    override fun onStop() {
-        if (smsStatusReceiverRegistered) {
-            unregisterReceiver(smsStatusReceiver)
-            smsStatusReceiverRegistered = false
-        }
-        super.onStop()
-    }
-
     override fun onResume() {
         super.onResume()
         if (::messagesLayout.isInitialized) {
             refreshMessages()
         }
         SettingsDialogHelper.checkAndReopenIfNeeded(this) { recreate() }
+
+        val filter = IntentFilter().apply {
+            addAction(SmsReceiver.ACTION_SMS_RECEIVED_EVENT)
+            addAction(SmsSentReceiver.ACTION_SMS_STATUS_UPDATED)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(liveUpdateReceiver, filter, RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("UnspecifiedRegisterReceiverFlag")
+            registerReceiver(liveUpdateReceiver, filter)
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        try {
+            unregisterReceiver(liveUpdateReceiver)
+        } catch (exception: Exception) {
+            // Safe unregister
+        }
     }
 
     private fun createConversationScreen() {
@@ -147,7 +134,6 @@ class ConversationActivity : Activity() {
 
         val backButton = ImageView(this).apply {
             setImageResource(R.drawable.ic_back)
-            setColorFilter(0xFFFFFFFF.toInt())
             scaleType = ImageView.ScaleType.FIT_CENTER
             background = null
             isClickable = true
@@ -178,7 +164,6 @@ class ConversationActivity : Activity() {
 
         val settingsBtn = ImageView(this).apply {
             setImageResource(R.drawable.ic_settings)
-            setColorFilter(0xFFFFFFFF.toInt())
             scaleType = ImageView.ScaleType.FIT_CENTER
             background = null
             isClickable = true
@@ -253,7 +238,7 @@ class ConversationActivity : Activity() {
         val sendBtnDrawable = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = dp(12).toFloat()
-            setColor(headerBlue)
+            setColor(if (isNight) 0xFF3B82F6.toInt() else 0xFF24364B.toInt())
         }
 
         val sendButton = Button(this).apply {
@@ -290,8 +275,6 @@ class ConversationActivity : Activity() {
     }
 
     private fun requestSendPermissionIfNeeded() {
-        // El envío solo comienza tras comprobar el permiso; si falta, Android
-        // lo solicita y el callback decidirá si reanudar la operación.
         if (checkSelfPermission(Manifest.permission.SEND_SMS) ==
             PackageManager.PERMISSION_GRANTED
         ) {
@@ -328,8 +311,6 @@ class ConversationActivity : Activity() {
             Toast.makeText(this, R.string.message_empty, Toast.LENGTH_SHORT).show()
             return
         }
-        // La interfaz admite un único segmento SMS. Se valida con la misma API
-        // del sistema que se usa para enviar, antes de guardar el mensaje.
         if (SmsManager.getDefault().divideMessage(body).size > 1) {
             Toast.makeText(this, R.string.sms_too_long, Toast.LENGTH_LONG).show()
             return
@@ -346,8 +327,6 @@ class ConversationActivity : Activity() {
                 direction = MessageDirection.OUTGOING,
                 status = "PENDING"
             )
-            // Se guarda primero como PENDING para mostrarlo enseguida; el
-            // resultado asíncrono del sistema actualizará después ese estado.
             messageId = withMessageRepository { it.insert(message) }
 
             val sentIntent = Intent(this, SmsSentReceiver::class.java).apply {
@@ -356,7 +335,6 @@ class ConversationActivity : Activity() {
             }
             val pendingIntent = PendingIntent.getBroadcast(
                 this,
-                // El ID de fila distingue los PendingIntent de mensajes distintos.
                 messageId.toInt(),
                 sentIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -368,9 +346,6 @@ class ConversationActivity : Activity() {
             messageInput.text.clear()
             refreshMessages()
         } catch (exception: Exception) {
-            // Los errores propagados durante la preparación o el envío se
-            // reflejan como FAILED; Android informa el resultado normal mediante
-            // SmsSentReceiver.
             if (messageId > 0) {
                 withMessageRepository {
                     it.updateStatus(messageId, "FAILED")
@@ -382,8 +357,6 @@ class ConversationActivity : Activity() {
     }
 
     private fun refreshMessages() {
-        // Rebuild from persisted state so both initial loads and send-result
-        // broadcasts display the same authoritative conversation history.
         val messages = withMessageRepository { it.getConversation(contactId) }
         messagesLayout.removeAllViews()
         if (messages.isEmpty()) {
@@ -429,28 +402,8 @@ class ConversationActivity : Activity() {
             "RECEIVED" -> getString(R.string.sms_received_label)
             else -> getString(R.string.sms_status_pending)
         }
-        val sender = if (outgoing) {
-            getString(R.string.you)
-        } else {
-            contactName
-        }
-        val recipient = if (outgoing) {
-            contactName
-        } else {
-            getString(R.string.you)
-        }
-        val participants = getString(
-            R.string.message_participants,
-            sender,
-            recipient
-        )
         val metadata = TextView(this).apply {
-            text = getString(
-                R.string.message_metadata,
-                participants,
-                date,
-                status
-            )
+            text = "$date · $status"
             textSize = 11f
             setTextColor(subTextColor)
             gravity = Gravity.END
@@ -473,7 +426,6 @@ class ConversationActivity : Activity() {
         return try {
             operation(repository)
         } finally {
-            // Cierra la conexión incluso si falla la operación solicitada.
             repository.close()
         }
     }

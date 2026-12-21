@@ -94,6 +94,13 @@ class SmsReceiver : BroadcastReceiver() {
                         )
                     )
 
+                    // Difundir actualización de mensajes en tiempo real para la pantalla de chat activa
+                    val smsReceivedIntent = Intent(ACTION_SMS_RECEIVED_EVENT).apply {
+                        setPackage(appContext.packageName)
+                        putExtra(EXTRA_CONTACT_ID, contact.id)
+                    }
+                    appContext.sendBroadcast(smsReceivedIntent)
+
                     if (isNewContactCreated) {
                         val updateIntent = Intent(
                             ACTION_CONTACTS_UPDATED
@@ -189,6 +196,9 @@ class SmsReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_CONTACTS_UPDATED =
             "com.ft_hangouts.CONTACTS_UPDATED"
+        const val ACTION_SMS_RECEIVED_EVENT =
+            "com.ft_hangouts.SMS_RECEIVED_EVENT"
+        const val EXTRA_CONTACT_ID = "contact_id"
 
         private val executor = Executors.newSingleThreadExecutor()
     }
